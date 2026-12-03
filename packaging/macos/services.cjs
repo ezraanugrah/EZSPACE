@@ -56,8 +56,9 @@ function installServiceViews(window, register) {
     if (!record.view.webContents.isDestroyed()) record.view.webContents.close()
   }
 
-  function notify(slot, status) {
-    if (!window.webContents.isDestroyed()) window.webContents.send('service:status', slot, status)
+  // `host` names the site the panel refused to open, so the user knows which step needs the browser.
+  function notify(slot, status, host) {
+    if (!window.webContents.isDestroyed()) window.webContents.send('service:status', slot, status, host)
   }
 
   function attach(slot, id, url, bounds, account) {
@@ -69,7 +70,7 @@ function installServiceViews(window, register) {
     }
     close(slot)
     if (googleLogin(url.hostname)) {
-      notify(slot, 'external')
+      notify(slot, 'external', url.host)
       return
     }
 
@@ -106,20 +107,24 @@ function installServiceViews(window, register) {
 
     const contents = view.webContents
     let externalRequired = false
+    let externalHost
     function showStatus(status) {
       if (views.get(slot) !== record) return
       view.setVisible(status === 'ready')
-      notify(slot, status)
+      notify(slot, status, status === 'external' ? externalHost : undefined)
+    }
+    function requireBrowser(target) {
+      externalRequired = true
+      externalHost = serviceUrl(target)?.host
+      showStatus('external')
     }
     function allowNavigation(event) {
       if (panelNavigation(url, event.url)) return
       event.preventDefault()
-      externalRequired = true
-      showStatus('external')
+      requireBrowser(event.url)
     }
-    contents.setWindowOpenHandler(() => {
-      externalRequired = true
-      showStatus('external')
+    contents.setWindowOpenHandler(details => {
+      requireBrowser(details.url)
       return { action: 'deny' }
     })
     contents.on('will-navigate', allowNavigation)

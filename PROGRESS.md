@@ -38,7 +38,7 @@
 ## Aplikasi Mac (DMG)
 
 - `npm run build:dmg` membuat DMG untuk arsitektur Mac yang sedang dipakai. Aplikasi membuka situs Vercel di jendela EZSPACE dengan sesi `persist:ezspace-web`.
-- Versi naik dari 0.1.0 (situs web dalam jendela) ke 0.2.0 (Gmail), 0.3.0 (layanan di panel), 0.3.1 (WhatsApp Web), 0.3.2 (panel tidak lagi tersembunyi setelah memuat frame kecil), 0.4.0 (pilihan panel dan akun 1–3 per layanan), dan 0.4.1 (login ChatGPT dengan email di panel).
+- Versi naik dari 0.1.0 (situs web dalam jendela) ke 0.2.0 (Gmail), 0.3.0 (layanan di panel), 0.3.1 (WhatsApp Web), 0.3.2 (panel tidak lagi tersembunyi setelah memuat frame kecil), 0.4.0 (pilihan panel dan akun 1–3 per layanan), 0.4.1 (login ChatGPT dengan email di panel), dan 0.4.2 (pesan panel menyebut situs yang ditolak).
 - Setiap DMG ditandatangani ad hoc, jadi tanda tangannya berubah tiap build. Saat build baru pertama kali dibuka, macOS meminta izin Keychain untuk penyimpanan EZSPACE, dan jendela baru muncul setelah dialog itu dijawab.
 - `EZSPACE-macOS-x64.dmg` diperiksa pada 3 Desember 2026. Isinya EZSPACE.app 0.4.0, bundle ID `com.ezspace.web`, binary Mach-O x86_64, dan tanda tangan ad hoc tanpa Team ID. Paket belum dinotariskan dan diabaikan oleh Git.
 
@@ -54,6 +54,8 @@
 - Untuk `web.whatsapp.com`, token Electron/EZSPACE dihapus dari user agent agar WhatsApp Web mengenali Chromium.
 - Panel hanya boleh berpindah ke origin layanan itu sendiri, ditambah origin login preset. Di aplikasi Mac 0.4.0, login ChatGPT dengan email berhenti di "Langkah ini perlu dibuka di browser." karena berpindah ke `auth.openai.com`. Sejak 0.4.1, panel ChatGPT boleh berpindah ke `https://auth.openai.com`. Login Google dan Apple tetap dibuka di browser.
 - Diuji pada 3 Desember 2026 dengan DMG 0.4.1. Dengan profil sementara, ChatGPT tampil di panel dan `/auth/login` menampilkan kolom email di dalam panel. Di aplikasi pengguna, **Log in** membuka dialog "Log in or sign up" dengan kolom email di dalam panel. Email tidak dikirim saat pengujian. Tes unit memastikan `auth.openai.com` hanya diizinkan untuk ChatGPT, sedangkan Google, Microsoft, HTTP, dan layanan lain tetap ditolak. `npm test` lulus 10 dari 10 tes.
+- Percobaan pengguna dengan 0.4.1 masih berhenti di "Langkah ini perlu dibuka di browser." Panel tersembunyi berada di halaman serah-terima ChatGPT "Continue to sign in". Halaman itu meminta URL login ke `/api/auth/signin/openai`, lalu berpindah ke `https://auth.openai.com/oauth/authorize`. Dengan profil sementara tanpa email, panel sampai ke `auth.openai.com/log-in-or-create-account` dan menampilkan kolom email. Jadi, langkah yang ditolak terjadi setelah OpenAI membaca email, kemungkinan login Google, Apple, atau Microsoft yang tertaut ke akun.
+- Sejak 0.4.2, pesan panel menyebut situs yang ditolak, misalnya "Langkah berikutnya membuka accounts.google.com, jadi perlu dibuka di browser." Aplikasi Mac lama tetap menampilkan pesan sebelumnya. Dengan host panel minimal tanpa akses Keychain, perpindahan ke Google melaporkan `accounts.google.com`, dan link tab baru melaporkan `openai.com`. Di build web lokal dengan bridge tiruan, pesan baru tampil. `npm test` lulus 10 dari 10 tes.
 
 ## Panel WhatsApp kosong
 
@@ -93,7 +95,7 @@ Dijalankan untuk commit `912c6a1`, di macOS 26.6.2 x86_64 dengan Node 26.0.0, np
 - Login Gmail dengan akun Google nyata, baik di demo web maupun di aplikasi Mac. Tes otomatis hanya memakai kode OAuth palsu.
 - Drive, Claude, dan ChatGPT di dalam panel aplikasi Mac. WhatsApp sudah tampil dan tertaut di 0.3.2.
 - Pilihan panel dan isi panel belum tersimpan setelah aplikasi ditutup.
-- Login ChatGPT dengan email sampai selesai di panel aplikasi Mac 0.4.1. Langkah setelah **Continue** baru diuji lewat tes unit.
+- Login ChatGPT dengan email sampai selesai di panel aplikasi Mac. Dengan 0.4.1, login pengguna masih ditolak setelah email dimasukkan, dan situs tujuannya belum diketahui.
 - Instalasi DMG ke Applications dan peluncuran pertama di Gatekeeper. Paket belum dinotariskan.
 - Konfigurasi `VITE_GOOGLE_CLIENT_ID` dan versi yang sedang ter-deploy di Vercel.
 - Pengukuran startup dan memori Intel, DMG arm64, EXE NSIS x64, serta minimum OS.

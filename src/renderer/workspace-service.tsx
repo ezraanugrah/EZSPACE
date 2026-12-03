@@ -13,7 +13,8 @@ declare global {
       accounts?: boolean
       show: (slot: Profile, id: string, url: string, bounds: Bounds, account: Profile) => Promise<void>
       close: (slot: Profile) => Promise<void>
-      onStatus: (listener: (slot: Profile, status: Status) => void) => () => void
+      // Mac apps from 0.4.2 add the host the panel refused to open.
+      onStatus: (listener: (slot: Profile, status: Status, host?: string) => void) => () => void
     }
   }
 }
@@ -30,14 +31,17 @@ export function WorkspaceService({ slot, service, account }: { slot: Profile; se
   const native = needsUpdate ? undefined : window.ezspaceMacServices
   const area = useRef<HTMLDivElement>(null)
   const [status, setStatus] = useState<Status>('loading')
+  const [blockedHost, setBlockedHost] = useState<string>()
 
   useLayoutEffect(() => {
     const target = area.current
     if (!native || !target) return
     let active = true
     let frame = 0
-    const unsubscribe = native.onStatus((panel, next) => {
-      if (panel === slot) setStatus(next)
+    const unsubscribe = native.onStatus((panel, next, host) => {
+      if (panel !== slot) return
+      setStatus(next)
+      setBlockedHost(typeof host === 'string' ? host : undefined)
     })
     function sync() {
       cancelAnimationFrame(frame)
@@ -83,7 +87,9 @@ export function WorkspaceService({ slot, service, account }: { slot: Profile; se
     <div className="service-area" ref={area}>
       {noFrame ? <p role="status">{noFrameText}</p>
         : native || onlyExternal
-        ? currentStatus !== 'ready' && <p role="status">{statusText[currentStatus]}</p>
+        ? currentStatus !== 'ready' && <p role="status">{currentStatus === 'external' && blockedHost && !onlyExternal
+            ? `Langkah berikutnya membuka ${blockedHost}, jadi perlu dibuka di browser.`
+            : statusText[currentStatus]}</p>
         : <iframe title={service.name} src={service.url} sandbox="allow-scripts allow-forms"
             referrerPolicy="no-referrer" />}
     </div>

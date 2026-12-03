@@ -1,6 +1,6 @@
 {
   "name": "ezspace",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "description": "Everything in One Space",
   "main": "dist/electron/main/index.js",
