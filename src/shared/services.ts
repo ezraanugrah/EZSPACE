@@ -20,6 +20,11 @@ export function orderServices(list: Service[]) {
     .map(item => item.service)
 }
 
+// Gmail's accounts 1–3 come from the layout profiles. Of the sidebar services only Drive has a second account.
+export function serviceAccounts(id: string) {
+  return id === 'drive' ? 2 : 1
+}
+
 // These sites send X-Frame-Options DENY or SAMEORIGIN, so an iframe in the web version stays blank.
 const frameBlockedHosts = new Set(['web.whatsapp.com', 'drive.google.com', 'claude.ai', 'chatgpt.com'])
 

@@ -62,7 +62,7 @@ Masukkan email pada Gmail 1, 2, atau 3, lalu klik **Hubungkan Gmail**. Browser s
 
 ### Membuka layanan di My Workspace
 
-Klik nama layanan di sidebar untuk membukanya. Hanya Gmail yang punya akun 1–3. WhatsApp, Drive, Claude, ChatGPT, dan layanan tambahan masing-masing memakai satu akun.
+Klik nama layanan di sidebar untuk membukanya. Gmail punya akun 1–3 dan Drive punya akun 1–2, masing-masing dengan login terpisah. WhatsApp, Claude, ChatGPT, dan layanan tambahan memakai satu akun. Login Google diblokir di dalam panel, jadi Drive di panel belum bisa login. Buka Drive lewat **Buka di browser**.
 
 Layanan terbuka di panel yang tertulis di sidebar, misalnya **Buka di panel 2**. Kalau belum memilih, EZSPACE mengisi panel kosong lebih dulu, lalu panel yang menampilkan Gmail. Klik judul panel untuk menjadikannya tujuan. Satu layanan hanya tampil di satu panel, jadi membukanya di panel lain akan memindahkannya. Klik **Tutup** di header panel untuk mengembalikan panel ke Gmail.
 

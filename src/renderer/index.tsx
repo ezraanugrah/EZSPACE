@@ -2,7 +2,7 @@ import { RotateCw, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { getLayout, gutter, header, initialWorkspace, profileLabels, profiles, resizeRatio } from '../shared/layout'
-import { orderServices, services } from '../shared/services'
+import { orderServices, serviceAccounts, services } from '../shared/services'
 import type { Profile, Workspace } from '../shared/layout'
 import '@fontsource/inter/latin-400.css'
 import '@fontsource/inter/latin-600.css'
@@ -29,7 +29,7 @@ const webDemo = !desktop && (location.protocol === 'http:' || location.protocol 
 const workspaceApi = desktop ?? (webDemo ? browserWorkspace : undefined)
 
 // A panel shows Gmail for `account` unless `service` names a sidebar link.
-// Only Gmail has accounts 1–3, so a service always uses account A.
+// A service with one account (see serviceAccounts) always uses account A.
 type PanelContent = { service?: string; account: Profile }
 const panelNumber = (profile: Profile) => profiles.indexOf(profile) + 1
 const sameContent = (a?: PanelContent, b?: PanelContent) =>
@@ -133,9 +133,17 @@ function App() {
           ? <button key={id} className="profile" onClick={() => {
             void desktop.openService(id).catch(() => setError('Layanan gagal dibuka.'))
           }}>{name}</button>
-          : <button key={id} className="profile" disabled={!ready}
-              aria-pressed={isShown({ service: id, account: 'A' })}
-              onClick={() => open({ service: id, account: 'A' })}>{name}</button>)}
+          : serviceAccounts(id) > 1
+            ? <div key={id} className="account-picker" role="group" aria-label={name}>
+                <span title={name}>{name}</span>
+                {profiles.slice(0, serviceAccounts(id)).map(account => <button key={account} type="button" disabled={!ready}
+                  aria-label={`${name} ${panelNumber(account)}`} title={`Akun ${panelNumber(account)}`}
+                  aria-pressed={isShown({ service: id, account })}
+                  onClick={() => open({ service: id, account })}>{panelNumber(account)}</button>)}
+              </div>
+            : <button key={id} className="profile" disabled={!ready}
+                aria-pressed={isShown({ service: id, account: 'A' })}
+                onClick={() => open({ service: id, account: 'A' })}>{name}</button>)}
         <button className="profile" aria-expanded={settings} aria-controls="settings"
           onClick={() => setSettings(!settings)}>Settings</button>
       </nav>
@@ -165,7 +173,7 @@ function App() {
         const selected = links.find(link => link.id === content?.service)
         const gmail = content && !content.service ? content.account : undefined
         const title = desktop ? profileLabels[panel.profile]
-          : selected ? selected.name
+          : selected && content ? serviceAccounts(selected.id) > 1 ? `${selected.name} ${panelNumber(content.account)}` : selected.name
           : gmail ? profileLabels[gmail] : `Panel ${panelNumber(panel.profile)}`
         const choosable = !desktop && panels.length > 1
         const isTarget = choosable && panel.profile === target
@@ -185,8 +193,8 @@ function App() {
               <RotateCw size={15} />
             </button>}
           </div>
-          {selected ? <WorkspaceService key={`${selected.id}:${selected.url}`}
-              slot={panel.profile} service={selected} />
+          {selected && content ? <WorkspaceService key={`${selected.id}:${content.account}:${selected.url}`}
+              slot={panel.profile} service={selected} account={content.account} />
             : desktop || !webDemo ? <p className="panel-title">{profileLabels[panel.profile]}</p>
             : gmail ? demoLabels ? <DemoPanel profile={gmail} />
                 : window.ezspaceMacGmail ? <MacGmailPanel profile={gmail} /> : <GmailPanel profile={gmail} />

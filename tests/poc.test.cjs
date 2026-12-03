@@ -37,6 +37,13 @@ test('layanan bawaan mengikuti urutan Gmail, Drive, WhatsApp walau daftar sudah 
     ['drive', 'whatsapp', 'chatgpt', custom.id])
 })
 
+test('Drive punya akun 1–2, layanan lain satu akun', () => {
+  const { serviceAccounts, services } = require('../dist/electron/shared/services.js')
+  assert.deepEqual(services.map(service => [service.id, serviceAccounts(service.id)]),
+    [['drive', 2], ['whatsapp', 1], ['claude', 1], ['chatgpt', 1]])
+  assert.equal(serviceAccounts('6f1c2a40-0000-4000-8000-000000000000'), 1)
+})
+
 async function panels(app, expectedCount) {
   return app.evaluate(async ({ BrowserWindow }, count) => {
     const window = BrowserWindow.getAllWindows()[0]
