@@ -33,3 +33,9 @@ npm start
 Isi label berbeda di Profil A dan B. Ubah split dengan menarik pemisah atau gunakan tombol panah saat pemisah memiliki fokus. Perubahan lebar dari mouse diterapkan saat drag dilepas. Tutup dan buka ulang aplikasi untuk melihat sesi dan rasio tersimpan. Gunakan label contoh saja. Fixture PoC berjalan di `127.0.0.1:48739`.
 
 Jalankan `npm test` untuk build dan uji Electron dengan direktori data sementara. Peluncuran pertama mengunduh binary Electron yang dikunci versinya. PoC diuji dengan Node 26.0.0 pada macOS x64. Gmail direncanakan sebagai peluncur ke browser sistem pada tahap MVP.
+
+## Demo web di Vercel
+
+Vercel menjalankan `npm run build:web` dan menerbitkan `dist/shell` sesuai `vercel.json`. Hubungkan proyek Vercel ke repo EZSPACE dengan root repo dan branch produksi `main`.
+
+Demo web menampilkan Single/Dual, pengatur split, dan label contoh per profil yang disimpan di browser. Fitur native dan pengujian isolasi sesi website dijalankan melalui Electron.

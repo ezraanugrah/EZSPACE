@@ -57,3 +57,39 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
 .placeholder { margin: 16px; }
 .splitter { position: absolute; cursor: col-resize; touch-action: none; z-index: 1; }
 .splitter:hover, .splitter:focus-visible { background: #8b5cf6; border-radius: 6px; }
+
+.demo-panel {
+  height: calc(100% - 42px);
+  overflow: auto;
+  padding: 1.25rem;
+  font-size: 1rem;
+}
+.demo-panel h3 { margin: 0; }
+.demo-panel p, .demo-panel dt { color: #a1a1aa; line-height: 1.5; }
+.demo-panel p:empty { display: none; }
+.demo-panel form { display: grid; gap: .5rem; }
+.demo-panel input {
+  width: 100%;
+  min-width: 0;
+  padding: .6rem;
+  color: inherit;
+  background: #17171f;
+  border: 1px solid #7252ad;
+  border-radius: 6px;
+  font: inherit;
+}
+.demo-panel form button { justify-self: start; background: #6d28d9; padding-inline: .75rem; }
+.demo-panel dd { margin: .35rem 0 0; overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+  .web-demo { min-height: 100dvh; display: flex; flex-direction: column; }
+  body:has(.web-demo) { overflow: auto; }
+  .web-demo aside { position: static; width: auto; padding: 12px; border-right: 0; }
+  .web-demo .tagline { margin: 6px 0 10px; }
+  .web-demo nav { display: flex; }
+  .web-demo .fixture { position: static; margin-top: 8px; }
+  .web-demo .workspace { margin-left: 0; padding-inline: 12px; }
+  .web-demo main { display: grid; padding: 12px; }
+  .web-demo .panel { position: static; width: auto !important; height: auto !important; }
+  .web-demo .demo-panel { height: auto; }
+}
