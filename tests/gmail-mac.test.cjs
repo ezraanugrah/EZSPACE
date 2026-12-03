@@ -49,3 +49,14 @@ test('akun 1 memakai sesi lama, akun 2 dan 3 memakai sesi sendiri', () => {
   assert.equal(new Set(names).size, 3)
   assert.notEqual(servicePartition('claude', 'B', 'https://claude.ai'), servicePartition('chatgpt', 'B', 'https://claude.ai'))
 })
+
+test('panel ChatGPT boleh pindah ke login email OpenAI, bukan ke domain lain', () => {
+  const { panelNavigation } = require('../packaging/macos/services.cjs')
+  const chatgpt = new URL('https://chatgpt.com/')
+  assert.equal(panelNavigation(chatgpt, 'https://chatgpt.com/auth/login'), true)
+  assert.equal(panelNavigation(chatgpt, 'https://auth.openai.com/log-in'), true)
+  assert.equal(panelNavigation(chatgpt, 'https://accounts.google.com/o/oauth2/auth'), false)
+  assert.equal(panelNavigation(chatgpt, 'https://login.microsoftonline.com/'), false)
+  assert.equal(panelNavigation(chatgpt, 'http://auth.openai.com/log-in'), false)
+  assert.equal(panelNavigation(new URL('https://claude.ai/'), 'https://auth.openai.com/log-in'), false)
+})

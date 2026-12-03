@@ -15,6 +15,18 @@ function googleLogin(host) {
   return host === 'accounts.google.com' || host === 'mail.google.com'
 }
 
+// Preset sign-in origins a service may move its panel to, such as ChatGPT's email login.
+// Google sign-in stays out because it has to go through the system browser.
+const loginOrigins = new Map([
+  ['https://chatgpt.com', ['https://auth.openai.com']],
+])
+
+function panelNavigation(service, input) {
+  const target = serviceUrl(input)
+  if (!target || googleLogin(target.hostname)) return false
+  return target.origin === service.origin || Boolean(loginOrigins.get(service.origin)?.includes(target.origin))
+}
+
 const accounts = ['A', 'B', 'C']
 
 // Account A keeps the partition name used before accounts existed, so existing logins survive.
@@ -100,8 +112,7 @@ function installServiceViews(window, register) {
       notify(slot, status)
     }
     function allowNavigation(event) {
-      const target = serviceUrl(event.url)
-      if (target?.origin === url.origin && !googleLogin(target.hostname)) return
+      if (panelNavigation(url, event.url)) return
       event.preventDefault()
       externalRequired = true
       showStatus('external')
@@ -152,4 +163,4 @@ function installServiceViews(window, register) {
   window.on('close', closeAll)
 }
 
-module.exports = { installServiceViews, serviceBounds, servicePartition, serviceUrl }
+module.exports = { installServiceViews, panelNavigation, serviceBounds, servicePartition, serviceUrl }
