@@ -65,3 +65,5 @@ Masukkan email pada Gmail 1, 2, atau 3, lalu klik **Hubungkan Gmail**. Browser s
 Pilih slot Gmail 1–3, lalu klik layanan di sidebar untuk menampilkannya di slot itu. Pilih slot lain untuk membuka layanan kedua atau ketiga. Klik **Tutup** di header panel, atau pilih kembali slot Gmail, untuk menampilkan Gmail lagi.
 
 Pada aplikasi Mac 0.3.0, setiap layanan memakai sesi browser sendiri. Situs yang memerlukan navigasi lintas domain atau login Google bisa dibuka lewat **Buka di browser**. Versi web menampilkan situs di iframe jika situs mengizinkan.
+
+Untuk WhatsApp, gunakan aplikasi Mac 0.3.1 atau lebih baru. Pilih satu panel, klik **WhatsApp**, lalu pindai QR yang tampil melalui **WhatsApp di HP → Perangkat tertaut → Tautkan perangkat**. Tampilan **Layout 1** memberi QR ruang paling lebar.

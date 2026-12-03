@@ -64,6 +64,11 @@ function installServiceViews(window, register) {
         (details, callback) => callback({ cancel: ['mainFrame', 'subFrame'].includes(details.resourceType) }))
     }
 
+    if (url.hostname === 'web.whatsapp.com') {
+      // WhatsApp Web checks the Chromium product token in the user agent.
+      const chromiumAgent = isolated.getUserAgent().replace(/\s+(?:Electron|EZSPACE|ezspace-web)\/[^\s]+/gi, '')
+      isolated.setUserAgent(chromiumAgent)
+    }
     const view = new WebContentsView({
       webPreferences: {
         session: isolated,
