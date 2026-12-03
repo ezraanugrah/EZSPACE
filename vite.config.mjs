@@ -11,8 +11,8 @@ export default defineConfig(({ mode }) => {
       name: 'gmail-web-content-policy',
       transformIndexHtml(html) {
         return html.replace(
-          "script-src 'self'; style-src 'self'; font-src 'self' data:",
-          "script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; font-src 'self' data:; connect-src https://accounts.google.com/gsi/ https://gmail.googleapis.com; frame-src https://accounts.google.com/gsi/",
+          "script-src 'self'; style-src 'self'; font-src 'self' data:; frame-src https:",
+          "script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; font-src 'self' data:; connect-src https://accounts.google.com/gsi/ https://gmail.googleapis.com; frame-src https:",
         )
       },
     }] : [],

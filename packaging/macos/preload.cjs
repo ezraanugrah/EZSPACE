@@ -1,6 +1,15 @@
 const { contextBridge, ipcRenderer } = require('electron')
 
 if (process.isMainFrame && location.origin === 'https://ezspaceid.vercel.app') {
+  contextBridge.exposeInMainWorld('ezspaceMacServices', {
+    show: (slot, id, url, bounds) => ipcRenderer.invoke('service:show', slot, id, url, bounds),
+    close: slot => ipcRenderer.invoke('service:close', slot),
+    onStatus: listener => {
+      const handler = (_event, slot, status) => listener(slot, status)
+      ipcRenderer.on('service:status', handler)
+      return () => ipcRenderer.removeListener('service:status', handler)
+    },
+  })
   contextBridge.exposeInMainWorld('ezspaceMacGmail', {
     configured: () => ipcRenderer.invoke('gmail:configured'),
     importClient: () => ipcRenderer.invoke('gmail:import'),

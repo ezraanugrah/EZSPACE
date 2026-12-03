@@ -28,3 +28,14 @@ test('OAuth desktop menggunakan PKCE dan memvalidasi state callback', { timeout:
   assert.equal(callback.code, 'fake-code')
   assert.equal(createHash('sha256').update(callback.verifier).digest('base64url'), challenge)
 })
+
+test('panel layanan hanya menerima HTTPS dan tetap dalam ukuran jendela', () => {
+  const { serviceBounds, serviceUrl } = require('../packaging/macos/services.cjs')
+  assert.equal(serviceUrl('https://example.com').href, 'https://example.com/')
+  for (const value of ['http://example.com', 'file:///etc/hosts', 'https://user:pass@example.com', null]) {
+    assert.equal(serviceUrl(value), undefined)
+  }
+  assert.deepEqual(serviceBounds({ x: -30, y: 10, width: 500, height: 1000 }, [250, 600]),
+    { x: 0, y: 10, width: 250, height: 590 })
+  assert.equal(serviceBounds({ x: 0, y: 0, width: Infinity, height: 100 }, [250, 600]), undefined)
+})

@@ -1,0 +1,79 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import type { Profile } from '../shared/layout'
+import type { Service } from '../shared/services'
+
+type Status = 'loading' | 'ready' | 'external' | 'failed'
+type Bounds = { x: number; y: number; width: number; height: number }
+
+declare global {
+  interface Window {
+    ezspaceMacServices?: {
+      show: (slot: Profile, id: string, url: string, bounds: Bounds) => Promise<void>
+      close: (slot: Profile) => Promise<void>
+      onStatus: (listener: (slot: Profile, status: Status) => void) => () => void
+    }
+  }
+}
+
+const statusText: Record<Exclude<Status, 'ready'>, string> = {
+  loading: 'Memuat layanan…',
+  external: 'Langkah ini perlu dibuka di browser.',
+  failed: 'Layanan gagal dimuat. Coba buka di browser.',
+}
+
+export function WorkspaceService({ slot, service }: { slot: Profile; service: Service }) {
+  const native = window.ezspaceMacServices
+  const area = useRef<HTMLDivElement>(null)
+  const [status, setStatus] = useState<Status>('loading')
+
+  useLayoutEffect(() => {
+    const target = area.current
+    if (!native || !target) return
+    let active = true
+    let frame = 0
+    const unsubscribe = native.onStatus((panel, next) => {
+      if (panel === slot) setStatus(next)
+    })
+    function sync() {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        if (!active || !target) return
+        const { x, y, width, height } = target.getBoundingClientRect()
+        void native?.show(slot, service.id, service.url, { x, y, width, height }).catch(() => {
+          if (active) setStatus('failed')
+        })
+      })
+    }
+    const observer = new ResizeObserver(sync)
+    observer.observe(target)
+    window.addEventListener('resize', sync)
+    window.addEventListener('scroll', sync)
+    sync()
+    return () => {
+      active = false
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      window.removeEventListener('resize', sync)
+      window.removeEventListener('scroll', sync)
+      unsubscribe()
+      void native.close(slot).catch(() => {})
+    }
+  }, [native, service.id, service.url, slot])
+
+  const url = new URL(service.url)
+  const onlyExternal = url.hostname === 'accounts.google.com' || url.hostname === 'mail.google.com'
+    || (!native && url.hostname === 'drive.google.com')
+  const currentStatus = onlyExternal ? 'external' : status
+  return <>
+    <div className="service-toolbar">
+      <a href={service.url} target="_blank" rel="noopener noreferrer">Buka di browser</a>
+      {!native && <span>Jika situs menolak tampil di panel, buka di browser.</span>}
+    </div>
+    <div className="service-area" ref={area}>
+      {native || onlyExternal
+        ? currentStatus !== 'ready' && <p role="status">{statusText[currentStatus]}</p>
+        : <iframe title={service.name} src={service.url} sandbox="allow-scripts allow-forms"
+            referrerPolicy="no-referrer" />}
+    </div>
+  </>
+}

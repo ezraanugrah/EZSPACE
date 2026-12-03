@@ -34,7 +34,7 @@ fi
 
 resources="$bundle/Contents/Resources"
 mkdir "$resources/app"
-cp packaging/macos/{main,gmail,preload}.cjs "$resources/app/"
+cp packaging/macos/{main,gmail,preload,services}.cjs "$resources/app/"
 node -e 'const fs = require("node:fs"); const manifest = { name: "ezspace-web", productName: "EZSPACE", version: process.argv[2], main: "main.cjs" }; fs.writeFileSync(process.argv[1], JSON.stringify(manifest))' "$resources/app/package.json" "$version"
 /usr/bin/codesign --force --deep --sign - "$bundle"
 /usr/bin/codesign --verify --deep --strict "$bundle"

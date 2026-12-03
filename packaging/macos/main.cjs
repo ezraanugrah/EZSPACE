@@ -2,6 +2,7 @@ const { app, BrowserWindow, dialog, ipcMain, safeStorage, session, shell } = req
 const { readFile, writeFile, rename } = require('node:fs/promises')
 const { join } = require('node:path')
 const { authorize, inbox, parseClient } = require('./gmail.cjs')
+const { installServiceViews, serviceUrl } = require('./services.cjs')
 
 const site = new URL('https://ezspaceid.vercel.app/')
 let window
@@ -11,16 +12,18 @@ let importing = false
 const mailboxes = new Map()
 const configFile = () => join(app.getPath('userData'), 'gmail-desktop-client.enc')
 
-function gmailHandler(name, callback) {
-  ipcMain.handle('gmail:' + name, (event, ...args) => {
+function shellHandler(channel, callback) {
+  ipcMain.handle(channel, (event, ...args) => {
     const frame = event.senderFrame
     if (event.sender !== window?.webContents || !frame || frame.parent
-      || safeHttps(frame.url)?.origin !== site.origin) {
-      throw new Error('Sumber permintaan Gmail tidak valid.')
+      || serviceUrl(frame.url)?.origin !== site.origin) {
+      throw new Error('Sumber permintaan EZSPACE tidak valid.')
     }
     return callback(...args)
   })
 }
+
+const gmailHandler = (name, callback) => shellHandler('gmail:' + name, callback)
 
 function validPanel(panel) {
   if (!['A', 'B', 'C'].includes(panel)) throw new Error('Panel Gmail tidak valid.')
@@ -89,15 +92,6 @@ gmailHandler('disconnect', panel => {
   mailboxes.delete(panel)
 })
 
-function safeHttps(value) {
-  try {
-    const url = new URL(value)
-    if (url.protocol === 'https:' && !url.username && !url.password) return url
-  } catch {
-    return undefined
-  }
-}
-
 function openExternal(url) {
   void shell.openExternal(url.href).catch(() => {
     dialog.showErrorBox('EZSPACE', 'Tautan gagal dibuka di browser.')
@@ -121,20 +115,24 @@ async function openWindow() {
       preload: join(__dirname, 'preload.cjs'),
     },
   })
+  installServiceViews(window, (channel, callback) => {
+    ipcMain.removeHandler(channel)
+    shellHandler(channel, callback)
+  })
   const contents = window.webContents
   contents.setWindowOpenHandler(({ url }) => {
-    const external = safeHttps(url)
+    const external = serviceUrl(url)
     if (external) openExternal(external)
     return { action: 'deny' }
   })
   contents.on('will-navigate', event => {
-    const url = safeHttps(event.url)
+    const url = serviceUrl(event.url)
     if (url?.origin === site.origin) return
     event.preventDefault()
     if (url) openExternal(url)
   })
   contents.on('will-redirect', event => {
-    if (safeHttps(event.url)?.origin !== site.origin) event.preventDefault()
+    if (serviceUrl(event.url)?.origin !== site.origin) event.preventDefault()
   })
   window.on('closed', () => { window = undefined })
   try {

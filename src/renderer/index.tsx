@@ -1,4 +1,4 @@
-import { RotateCw } from 'lucide-react'
+import { RotateCw, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { getLayout, gutter, header, initialWorkspace, profileLabels, profiles, resizeRatio } from '../shared/layout'
@@ -11,6 +11,7 @@ import { browserWorkspace, DemoPanel } from './demo'
 import { ServicesSettings } from './services-settings'
 import { GmailPanel } from './gmail'
 import { MacGmailPanel } from './gmail-mac'
+import { WorkspaceService } from './workspace-service'
 
 declare global {
   interface Window {
@@ -34,13 +35,17 @@ function App() {
   const [error, setError] = useState('')
   const [settings, setSettings] = useState(false)
   const [demoLabels, setDemoLabels] = useState(false)
+  const [selectedServices, setSelectedServices] = useState<Partial<Record<Profile, string>>>({})
   const [dragRatio, setDragRatio] = useState<number>()
   const saving = useRef(false)
   const links = workspace.links ?? services
   const hiddenProfiles = workspace.hiddenProfiles ?? []
   const visibleProfiles = profiles.filter(profile => !hiddenProfiles.includes(profile))
   const activeProfile = visibleProfiles.includes(workspace.active) ? workspace.active : visibleProfiles[0]
-  const panels = getLayout(size.width, size.height, workspace)
+  const visibleLayout = getLayout(size.width, size.height, workspace)
+  const panels = !visibleLayout.length && links.some(link => link.id === selectedServices.A)
+    ? getLayout(size.width, size.height, { ...initialWorkspace, mode: 'single' })
+    : visibleLayout
   const divider = getLayout(size.width, size.height, { ...workspace, ratio: dragRatio ?? workspace.ratio })[0]
 
   useEffect(() => {
@@ -79,16 +84,21 @@ function App() {
         {visibleProfiles.length > 0 && <div className="gmail-picker" role="group" aria-label="Profil Gmail">
           <span>Gmail</span>
           {visibleProfiles.map(profile => <button key={profile} type="button"
-            aria-label={profileLabels[profile]} aria-pressed={activeProfile === profile} disabled={!ready}
-            onClick={() => void save({ active: profile })}>
+            aria-label={profileLabels[profile]} aria-pressed={activeProfile === profile && !selectedServices[profile]} disabled={!ready}
+            onClick={() => {
+              setSelectedServices(current => ({ ...current, [profile]: undefined }))
+              void save({ active: profile })
+            }}>
             {profiles.indexOf(profile) + 1}
           </button>)}
         </div>}
-        {links.map(({ id, name, url }) => desktop
+        {links.map(({ id, name }) => desktop
           ? <button key={id} className="profile" onClick={() => {
             void desktop.openService(id).catch(() => setError('Layanan gagal dibuka.'))
           }}>{name}</button>
-          : <a key={id} className="profile" href={url} target="_blank" rel="noopener noreferrer">{name}</a>)}
+          : <button key={id} className="profile" disabled={!ready}
+              aria-pressed={panels.some(panel => selectedServices[panel.profile] === id)}
+              onClick={() => setSelectedServices(current => ({ ...current, [activeProfile ?? 'A']: id }))}>{name}</button>)}
         <button className="profile" aria-expanded={settings} aria-controls="settings"
           onClick={() => setSettings(!settings)}>Settings</button>
       </nav>
@@ -113,20 +123,28 @@ function App() {
     </header>
     <main aria-label="Panel workspace">
       {ready && panels.length === 0 && <p className="empty-workspace">Tampilkan profil demo melalui Settings.</p>}
-      {ready && panels.map(panel => <section key={panel.profile} className="panel"
-        style={{ left: panel.x, top: panel.y - header, width: panel.width, height: panel.height + header }}>
-        <div className="panel-header">
-          <h2>{profileLabels[panel.profile]}</h2>
-          {desktop && <button aria-label={`Muat ulang Profil ${panel.profile}`}
-            onClick={() => desktop.reload(panel.profile).catch(() => setError('Panel gagal dimuat ulang.'))}>
-            <RotateCw size={15} />
-          </button>}
-        </div>
-        {webDemo
-          ? demoLabels ? <DemoPanel profile={panel.profile} />
-            : window.ezspaceMacGmail ? <MacGmailPanel profile={panel.profile} /> : <GmailPanel profile={panel.profile} />
-          : <p className="panel-title">{profileLabels[panel.profile]}</p>}
-      </section>)}
+      {ready && panels.map(panel => {
+        const selected = links.find(link => link.id === selectedServices[panel.profile])
+        return <section key={panel.profile} className={selected ? 'panel panel-service' : 'panel'}
+          style={{ left: panel.x, top: panel.y - header, width: panel.width, height: panel.height + header }}>
+          <div className="panel-header">
+            <h2>{selected?.name ?? profileLabels[panel.profile]}</h2>
+            {selected && <button type="button" aria-label={`Tutup ${selected.name}`}
+              onClick={() => setSelectedServices(current => ({ ...current, [panel.profile]: undefined }))}>
+              <X size={16} />
+            </button>}
+            {desktop && <button aria-label={`Muat ulang Profil ${panel.profile}`}
+              onClick={() => desktop.reload(panel.profile).catch(() => setError('Panel gagal dimuat ulang.'))}>
+              <RotateCw size={15} />
+            </button>}
+          </div>
+          {selected ? <WorkspaceService key={selected.id + selected.url} slot={panel.profile} service={selected} />
+            : webDemo
+              ? demoLabels ? <DemoPanel profile={panel.profile} />
+                : window.ezspaceMacGmail ? <MacGmailPanel profile={panel.profile} /> : <GmailPanel profile={panel.profile} />
+              : <p className="panel-title">{profileLabels[panel.profile]}</p>}
+        </section>
+      })}
       {ready && workspace.mode === 'dual' && panels.length === 2 && divider && <div className="splitter" role="separator" tabIndex={0}
         aria-label="Ubah lebar panel" aria-orientation="vertical"
         aria-valuemin={20} aria-valuemax={80} aria-valuenow={Math.round(workspace.ratio * 100)}

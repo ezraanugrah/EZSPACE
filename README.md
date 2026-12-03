@@ -59,3 +59,9 @@ Aplikasi membuka `https://ezspaceid.vercel.app/` dalam jendela EZSPACE. Perubaha
 Untuk pengaturan awal, aktifkan Gmail API di Google Cloud, konfigurasikan consent dengan izin Gmail `https://www.googleapis.com/auth/gmail.metadata`, dan buat OAuth Client ID tipe **Desktop app**. Jika proyek masih Testing, tambahkan akun Gmail sebagai test user. Unduh JSON Desktop app dan pilih **Impor konfigurasi Google** dari panel EZSPACE. File dibaca dan disimpan terenkripsi di Mac. Simpan JSON di perangkatmu.
 
 Masukkan email pada Gmail 1, 2, atau 3, lalu klik **Hubungkan Gmail**. Browser sistem hanya dipakai untuk verifikasi Google. Setelah izin diberikan, EZSPACE kembali ke depan dan menampilkan pengirim serta subjek hingga sepuluh pesan. Saat sesi berakhir atau aplikasi ditutup, hubungkan akun kembali. Versi ini menampilkan daftar pesan tanpa isi email atau pengiriman email.
+
+### Membuka layanan di My Workspace
+
+Pilih slot Gmail 1–3, lalu klik layanan di sidebar untuk menampilkannya di slot itu. Pilih slot lain untuk membuka layanan kedua atau ketiga. Klik **Tutup** di header panel, atau pilih kembali slot Gmail, untuk menampilkan Gmail lagi.
+
+Pada aplikasi Mac 0.3.0, setiap layanan memakai sesi browser sendiri. Situs yang memerlukan navigasi lintas domain atau login Google bisa dibuka lewat **Buka di browser**. Versi web menampilkan situs di iframe jika situs mengizinkan.
