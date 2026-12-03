@@ -1,0 +1,59 @@
+:root {
+  color-scheme: dark;
+  font: 14px Inter, system-ui, sans-serif;
+  color: #f4f4f5;
+  background: #0f0f14;
+}
+* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; }
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover { background: #30303d; }
+button:disabled { opacity: .5; cursor: default; }
+button[aria-pressed="true"] { background: #30234d; border-color: #7252ad; color: #e7ddff; }
+button:focus-visible, .splitter:focus-visible { outline: 2px solid #a78bfa; outline-offset: -2px; }
+aside {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 180px;
+  padding: 20px 12px;
+  background: #17171f;
+  border-right: 1px solid #30303d;
+}
+.brand { display: flex; align-items: center; gap: 9px; color: #c4adff; font-weight: 600; letter-spacing: .06em; }
+.tagline, .fixture, .placeholder { color: #a1a1aa; font-size: 12px; }
+.tagline { margin: 9px 0 28px; }
+nav { display: grid; gap: 7px; }
+.profile { justify-content: start; }
+.avatar { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 5px; background: #493368; }
+.fixture { position: absolute; bottom: 16px; display: flex; align-items: center; gap: 5px; }
+.workspace {
+  height: 64px;
+  margin-left: 180px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #30303d;
+}
+h1 { margin: 0; font-size: 17px; }
+.error { color: #fda4af; font-size: 12px; }
+.layouts { display: flex; gap: 4px; }
+.panel { position: absolute; background: #20202b; border-radius: 8px 8px 0 0; overflow: hidden; }
+.panel-header { height: 42px; padding: 0 8px 0 12px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #30303d; border-radius: 8px 8px 0 0; }
+h2 { margin: 0; font-size: 13px; font-weight: 600; }
+.placeholder { margin: 16px; }
+.splitter { position: absolute; cursor: col-resize; touch-action: none; z-index: 1; }
+.splitter:hover, .splitter:focus-visible { background: #8b5cf6; border-radius: 6px; }

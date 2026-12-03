@@ -6,7 +6,7 @@ EZSPACE adalah aplikasi desktop lokal untuk mengatur beberapa website dan akun d
 
 ## Status
 
-Tahap pertama berisi spesifikasi dan rancangan PoC. Kode aplikasi, dependency, installer, serta pengujian runtime menunggu tahap implementasi. Tujuan repositori untuk tahap berikutnya adalah [ezraanugrah/EZSPACE](https://github.com/ezraanugrah/EZSPACE). Setiap update proyek di-commit dan di-push ke repositori tujuan setelah verifikasi. Deployment dan rilis installer tetap memerlukan persetujuan.
+PoC desktop tersedia untuk mencoba dua sesi uji lokal dan mode Single/Dual. Installer dan integrasi layanan eksternal masuk tahap berikutnya. Tujuan repositori untuk tahap berikutnya adalah [ezraanugrah/EZSPACE](https://github.com/ezraanugrah/EZSPACE). Setiap update proyek di-commit dan di-push ke repositori tujuan setelah verifikasi. Deployment dan rilis installer tetap memerlukan persetujuan.
 
 ## Dokumen
 
@@ -22,4 +22,14 @@ Tahap pertama berisi spesifikasi dan rancangan PoC. Kode aplikasi, dependency, i
 | [Progress](PROGRESS.md) | Hasil pemeriksaan dan hal yang belum diverifikasi |
 | [TODO](TODO.md) | Daftar pekerjaan berikutnya |
 
-Rekomendasi pertama adalah menguji dua profil pada satu origin lokal dan dua panel yang bisa di-resize. Gmail tersedia dalam rencana MVP sebagai peluncur ke browser sistem.
+## Jalankan PoC
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+Isi label berbeda di Profil A dan B. Ubah split dengan menarik pemisah atau gunakan tombol panah saat pemisah memiliki fokus. Perubahan lebar dari mouse diterapkan saat drag dilepas. Tutup dan buka ulang aplikasi untuk melihat sesi dan rasio tersimpan. Gunakan label contoh saja. Fixture PoC berjalan di `127.0.0.1:48739`.
+
+Jalankan `npm test` untuk build dan uji Electron dengan direktori data sementara. Peluncuran pertama mengunduh binary Electron yang dikunci versinya. PoC diuji dengan Node 26.0.0 pada macOS x64. Gmail direncanakan sebagai peluncur ke browser sistem pada tahap MVP.

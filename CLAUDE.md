@@ -1,6 +1,6 @@
 # Panduan pengembangan EZSPACE
 
-Mulai dari README dan PROGRESS. Ikuti PRD untuk cakupan, ARCHITECTURE untuk batas proses, SECURITY untuk kontrol wajib, dan TESTING untuk bukti kelulusan. Tahap aktif adalah perencanaan. Tunggu persetujuan sebelum implementasi besar, deployment, publikasi, atau perubahan sistem yang berisiko.
+Mulai dari README dan PROGRESS. Ikuti PRD untuk cakupan, ARCHITECTURE untuk batas proses, SECURITY untuk kontrol wajib, dan TESTING untuk bukti kelulusan. PoC Intel telah mendapat persetujuan. Konfirmasikan perluasan cakupan ke implementasi besar, deployment, publikasi di luar repo tujuan, atau perubahan sistem yang berisiko.
 
 - Prioritaskan macOS Intel x64. Gunakan patch Electron yang masih didukung dan verifikasi binary platform sebelum mengunci dependency.
 - Pisahkan UI lokal dan konten web. Main process memiliki view, sesi, navigasi, izin, file, dan validasi IPC.

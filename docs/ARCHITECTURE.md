@@ -51,6 +51,12 @@ build/            aset installer
 docs/
 ```
 
+## Implementasi PoC
+
+PoC mengunci Electron 45.6.0, React 19, TypeScript 5.9, Vite 8, Lucide, Inter, dan Playwright. Shell menggunakan CSS lokal dan state React. Evaluasi Tailwind, Zustand, Vitest, serta electron-builder dilakukan saat fitur atau packaging membutuhkannya. Pengujian geometri dan runtime PoC dijalankan dengan Node test runner dan Playwright.
+
+Port fixture PoC reguler tetap agar origin localStorage dapat dipulihkan. Suite pengujian mengambil port sementara dan menggunakannya kembali untuk uji relaunch dengan userData sementara.
+
 ## Rancangan PoC
 
 Buat shell dengan dua profil A dan B. Fixture loopback sementara menampilkan identitas dari cookie, serta data localStorage. Main memakai kebijakan loopback khusus testing, dengan origin acak yang dipertahankan selama relaunch. Host dan port valid diatur oleh fixture. Produksi menerima HTTPS. Skenario detail dan ambang kelulusan ada di [TESTING](TESTING.md).

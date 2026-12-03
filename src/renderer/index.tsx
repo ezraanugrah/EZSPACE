@@ -1,0 +1,115 @@
+import { Columns2, FlaskConical, PanelTop, RotateCw, Square } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { getLayout, gutter, header, initialWorkspace, profiles, resizeRatio } from '../shared/layout'
+import type { Profile, Workspace } from '../shared/layout'
+import '@fontsource/inter/latin-400.css'
+import '@fontsource/inter/latin-600.css'
+import './theme.css'
+
+declare global {
+  interface Window {
+    ezspace: {
+      readWorkspace: () => Promise<Workspace>
+      setWorkspace: (workspace: Workspace) => Promise<Workspace>
+      reload: (profile: Profile) => Promise<void>
+    }
+  }
+}
+
+function App() {
+  const [workspace, setWorkspace] = useState(initialWorkspace)
+  const [size, setSize] = useState({ width: innerWidth, height: innerHeight })
+  const [ready, setReady] = useState(false)
+  const [error, setError] = useState('')
+  const [dragRatio, setDragRatio] = useState<number>()
+  const saving = useRef(false)
+  const panels = getLayout(size.width, size.height, workspace)
+  const divider = getLayout(size.width, size.height, { ...workspace, ratio: dragRatio ?? workspace.ratio })[0]
+
+  useEffect(() => {
+    window.ezspace.readWorkspace().then(value => {
+      setWorkspace(value)
+      setReady(true)
+    }).catch(() => setError('Workspace gagal dimuat.'))
+    function resize() { setSize({ width: innerWidth, height: innerHeight }) }
+    window.addEventListener('resize', resize)
+    return () => window.removeEventListener('resize', resize)
+  }, [])
+
+  async function save(update: Partial<Workspace>) {
+    if (!ready || saving.current) return
+    saving.current = true
+    try {
+      setWorkspace(await window.ezspace.setWorkspace({ ...workspace, ...update }))
+      setError('')
+    } catch {
+      setError('Workspace gagal disimpan.')
+    } finally {
+      saving.current = false
+    }
+  }
+
+  return <>
+    <aside>
+      <div className="brand"><PanelTop size={20} aria-hidden="true" /> EZSPACE</div>
+      <p className="tagline">Everything in One Space.</p>
+      <nav aria-label="Profil uji">
+        {profiles.map(profile => <button key={profile} className="profile"
+          aria-pressed={workspace.active === profile} disabled={!ready}
+          onClick={() => void save({ active: profile })}>
+          <span className="avatar">{profile}</span> Profil {profile}
+        </button>)}
+      </nav>
+      <div className="fixture"><FlaskConical size={15} aria-hidden="true" /> Lingkungan uji lokal</div>
+    </aside>
+    <header className="workspace">
+      <div><h1>Workspace</h1>{error && <span className="error" role="alert">{error}</span>}</div>
+      <div className="layouts" role="group" aria-label="Layout">
+        <button aria-label="Single panel" aria-pressed={workspace.mode === 'single'} disabled={!ready}
+          onClick={() => void save({ mode: 'single' })}><Square size={16} /> Single</button>
+        <button aria-label="Dual panel" aria-pressed={workspace.mode === 'dual'} disabled={!ready}
+          onClick={() => void save({ mode: 'dual' })}><Columns2 size={16} /> Dual</button>
+      </div>
+    </header>
+    <main aria-label="Panel workspace">
+      {ready && panels.map(panel => <section key={panel.profile} className="panel"
+        style={{ left: panel.x, top: panel.y - header, width: panel.width, height: panel.height + header }}>
+        <div className="panel-header">
+          <h2>Profil {panel.profile}</h2>
+          <button aria-label={`Muat ulang Profil ${panel.profile}`}
+            onClick={() => window.ezspace.reload(panel.profile).catch(() => setError('Panel gagal dimuat ulang.'))}>
+            <RotateCw size={15} />
+          </button>
+        </div>
+        <p className="placeholder">Jika panel kosong, muat ulang dari header panel.</p>
+      </section>)}
+      {ready && panels.length === 2 && <div className="splitter" role="separator" tabIndex={0}
+        aria-label="Ubah lebar panel" aria-orientation="vertical"
+        aria-valuemin={20} aria-valuemax={80} aria-valuenow={Math.round(workspace.ratio * 100)}
+        style={{ left: divider.x + divider.width, top: divider.y - header, width: gutter, height: divider.height + header }}
+        onPointerDown={event => {
+          if (event.button !== 0) return
+          event.currentTarget.setPointerCapture(event.pointerId)
+          setDragRatio(workspace.ratio)
+        }}
+        onPointerMove={event => {
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) setDragRatio(resizeRatio(event.clientX, size.width))
+        }}
+        onPointerUp={event => {
+          if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
+          setDragRatio(undefined)
+          if (dragRatio !== workspace.ratio) void save({ ratio: resizeRatio(event.clientX, size.width) })
+        }}
+        onLostPointerCapture={() => setDragRatio(undefined)}
+        onKeyDown={event => {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+          event.preventDefault()
+          const step = event.key === 'ArrowLeft' ? -0.05 : 0.05
+          void save({ ratio: Math.min(0.8, Math.max(0.2, workspace.ratio + step)) })
+        }} />}
+    </main>
+  </>
+}
+
+createRoot(document.getElementById('root')!).render(<App />)
