@@ -47,3 +47,9 @@ Buka **Settings** untuk menambah atau menghapus tautan layanan HTTPS dan memilih
 Aktifkan Gmail API pada proyek Google Cloud. Buat OAuth Client ID tipe Web application dan daftarkan origin produksi `https://ezspaceid.vercel.app`. Dalam mode Testing, daftarkan akun yang akan dipakai untuk uji dan konfigurasikan scope Gmail `https://www.googleapis.com/auth/gmail.metadata`. Isi variabel build Vercel `VITE_GOOGLE_CLIENT_ID` dengan Client ID publik tersebut dan deploy ulang. Client secret tidak diperlukan untuk alur ini.
 
 Masukkan alamat email di panel dan lanjutkan melalui dialog Google. Panel menampilkan pengirim dan subjek maksimal sepuluh pesan Inbox. Data inbox ditahan di memori panel selama panel terbuka dan sesi masih berlaku. EZSPACE tidak meminta password dan tidak menyimpan token. **Buka Gmail** membuka situs resmi untuk akses lengkap.
+
+### DMG macOS untuk EZSPACE web
+
+Jalankan `npm run build:dmg` pada macOS setelah instalasi dependency untuk membuat DMG pada arsitektur Mac yang sedang dipakai. Buka DMG dan seret **EZSPACE.app** ke **Applications**. Paket ini ditandatangani ad hoc untuk uji lokal dan belum dinotariskan oleh Apple.
+
+Aplikasi membuka `https://ezspaceid.vercel.app/` dalam jendela EZSPACE. Perubahan situs muncul setelah deploy Vercel dan muat ulang aplikasi. Perubahan pada runtime atau kemasan aplikasi memerlukan DMG baru.
