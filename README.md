@@ -53,3 +53,9 @@ Masukkan alamat email di panel dan lanjutkan melalui dialog Google. Panel menamp
 Jalankan `npm run build:dmg` pada macOS setelah instalasi dependency untuk membuat DMG pada arsitektur Mac yang sedang dipakai. Buka DMG dan seret **EZSPACE.app** ke **Applications**. Paket ini ditandatangani ad hoc untuk uji lokal dan belum dinotariskan oleh Apple.
 
 Aplikasi membuka `https://ezspaceid.vercel.app/` dalam jendela EZSPACE. Perubahan situs muncul setelah deploy Vercel dan muat ulang aplikasi. Perubahan pada runtime atau kemasan aplikasi memerlukan DMG baru.
+
+### Gmail di aplikasi Mac
+
+Untuk pengaturan awal, aktifkan Gmail API di Google Cloud, konfigurasikan consent dengan izin Gmail `https://www.googleapis.com/auth/gmail.metadata`, dan buat OAuth Client ID tipe **Desktop app**. Jika proyek masih Testing, tambahkan akun Gmail sebagai test user. Unduh JSON Desktop app dan pilih **Impor konfigurasi Google** dari panel EZSPACE. File dibaca dan disimpan terenkripsi di Mac. Simpan JSON di perangkatmu.
+
+Masukkan email pada Gmail 1, 2, atau 3, lalu klik **Hubungkan Gmail**. Browser sistem hanya dipakai untuk verifikasi Google. Setelah izin diberikan, EZSPACE kembali ke depan dan menampilkan pengirim serta subjek hingga sepuluh pesan. Saat sesi berakhir atau aplikasi ditutup, hubungkan akun kembali. Versi ini menampilkan daftar pesan tanpa isi email atau pengiriman email.

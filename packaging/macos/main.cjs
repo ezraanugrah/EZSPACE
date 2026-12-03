@@ -1,7 +1,93 @@
-const { app, BrowserWindow, dialog, session, shell } = require('electron')
+const { app, BrowserWindow, dialog, ipcMain, safeStorage, session, shell } = require('electron')
+const { readFile, writeFile, rename } = require('node:fs/promises')
+const { join } = require('node:path')
+const { authorize, inbox, parseClient } = require('./gmail.cjs')
 
 const site = new URL('https://ezspaceid.vercel.app/')
 let window
+let client
+let connecting = false
+let importing = false
+const mailboxes = new Map()
+const configFile = () => join(app.getPath('userData'), 'gmail-desktop-client.enc')
+
+function gmailHandler(name, callback) {
+  ipcMain.handle('gmail:' + name, (event, ...args) => {
+    const frame = event.senderFrame
+    if (event.sender !== window?.webContents || !frame || frame.parent
+      || safeHttps(frame.url)?.origin !== site.origin) {
+      throw new Error('Sumber permintaan Gmail tidak valid.')
+    }
+    return callback(...args)
+  })
+}
+
+function validPanel(panel) {
+  if (!['A', 'B', 'C'].includes(panel)) throw new Error('Panel Gmail tidak valid.')
+}
+
+gmailHandler('configured', () => Boolean(client))
+gmailHandler('import', async () => {
+  if (connecting || importing) throw new Error('Selesaikan pengaturan Gmail yang sedang berlangsung.')
+  importing = true
+  try {
+    const selection = await dialog.showOpenDialog(window, {
+      title: 'Pilih konfigurasi OAuth Desktop dari Google Cloud',
+      properties: ['openFile'],
+      filters: [{ name: 'Google OAuth Desktop', extensions: ['json'] }],
+    })
+    if (selection.canceled) return false
+    if (!safeStorage.isEncryptionAvailable()) throw new Error('Penyimpanan aman macOS tidak tersedia.')
+    const file = await readFile(selection.filePaths[0], 'utf8')
+    if (file.length > 8192) throw new Error('File konfigurasi terlalu besar.')
+    let config
+    try {
+      config = parseClient(JSON.parse(file))
+    } catch {
+      throw new Error('Pilih JSON OAuth Client ID tipe Desktop app dari Google Cloud.')
+    }
+    const path = configFile()
+    await writeFile(path + '.tmp', safeStorage.encryptString(JSON.stringify(config)), { mode: 0o600 })
+    await rename(path + '.tmp', path)
+    client = config.installed
+    mailboxes.clear()
+    return true
+  } finally {
+    importing = false
+  }
+})
+
+gmailHandler('connect', async (panel, email) => {
+  validPanel(panel)
+  if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error('Masukkan alamat email yang valid.')
+  }
+  if (!client) throw new Error('Impor konfigurasi Google Desktop dulu.')
+  if (connecting || importing) throw new Error('Selesaikan pengaturan Gmail yang sedang berlangsung.')
+  connecting = true
+  try {
+    const session = await authorize(client, email, url => shell.openExternal(url))
+    const mailbox = await inbox(session, email)
+    mailboxes.set(panel, mailbox)
+    return mailbox
+  } finally {
+    connecting = false
+    if (window?.isMinimized()) window.restore()
+    if (window) app.focus({ steal: true })
+  }
+})
+
+gmailHandler('read', panel => {
+  validPanel(panel)
+  const mailbox = mailboxes.get(panel)
+  if (mailbox && mailbox.expiresAt > Date.now()) return mailbox
+  mailboxes.delete(panel)
+  return null
+})
+gmailHandler('disconnect', panel => {
+  validPanel(panel)
+  mailboxes.delete(panel)
+})
 
 function safeHttps(value) {
   try {
@@ -32,6 +118,7 @@ async function openWindow() {
       nodeIntegration: false,
       webSecurity: true,
       partition: 'persist:ezspace-web',
+      preload: join(__dirname, 'preload.cjs'),
     },
   })
   const contents = window.webContents
@@ -67,7 +154,15 @@ if (!app.requestSingleInstanceLock()) {
     if (window?.isMinimized()) window.restore()
     window?.focus()
   })
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
+    try {
+      if (safeStorage.isEncryptionAvailable()) {
+        const config = safeStorage.decryptString(await readFile(configFile()))
+        client = parseClient(JSON.parse(config)).installed
+      }
+    } catch {
+      client = undefined
+    }
     const webSession = session.fromPartition('persist:ezspace-web')
     webSession.setPermissionCheckHandler(() => false)
     webSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false))
