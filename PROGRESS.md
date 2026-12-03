@@ -8,17 +8,66 @@
 - Dokumentasi proyek dan rancangan PoC disusun. Referensi resmi Electron, Google, dan toolchain ditinjau.
 - Tujuan push rutin untuk setiap update proyek adalah https://github.com/ezraanugrah/EZSPACE.git.
 
-## Belum diverifikasi
-
-Catatan awal tahap perencanaan. Lihat hasil PoC dan pengujian yang masih tertunda di bawah.
-
 ## PoC Intel
 
 - Build berhasil dengan Node 26.0.0 dan Electron 45.6.0. Binary Electron terdeteksi sebagai Mach-O x86_64.
 - Dua pengujian lulus pada macOS Intel. Pengujian runtime memverifikasi cookie dan localStorage terisolasi dan pulih setelah restart, rasio split pulih, splitter menerima mouse dan keyboard, panel sempit beralih ke profil aktif, IPC menolak state invalid, 20 siklus Single/Dual melepas webContents yang ditutup, dan panel dapat dimuat ulang setelah crash renderer tanpa kehilangan identitas fixture.
-- Shell PoC memakai fixture lokal, profil A/B, dan mode Single/Dual. Pengukuran startup/memori, sesi provider, dan installer masih tertunda.
+- Shell PoC awalnya memakai fixture lokal, profil A/B, dan mode Single/Dual. Profil C dan Layout 3 ditambahkan kemudian.
 
 ## Layout 3
 
 - Sidebar dan tiga panel mengikuti referensi visual. Layout 3 dipilih untuk workspace baru, sementara pilihan layout lama tetap terbaca.
-- Judul Gmail 1–3 menandai profil fixture desktop dan panel pratinjau web. Launcher WhatsApp, Drive, Claude, dan ChatGPT membuka URL resmi di browser.
+- Judul Gmail 1–3 menandai profil fixture desktop dan panel pratinjau web. Pada tahap ini launcher WhatsApp, Drive, Claude, dan ChatGPT membuka URL resmi di browser. Sejak aplikasi Mac 0.3.0, layanan dibuka di dalam panel (lihat bagian berikutnya).
+
+## Demo web Vercel
+
+- `npm run build:web` membangun `dist/shell`, dan `vercel.json` menerbitkannya. Demo menampilkan tiga layout, splitter Layout 2, dan label contoh per profil yang disimpan di browser.
+- `https://ezspaceid.vercel.app/` merespons HTTP 200 pada 3 Desember 2026. Commit yang sedang ter-deploy belum dicocokkan.
+
+## Sidebar layanan dan kontrol layout
+
+- Dropdown layout di header My Workspace diganti tombol 1, 2, dan 3. Settings dapat menambah atau menghapus tautan layanan HTTPS (maksimal 50) dan menyembunyikan profil Gmail tertentu.
+- Validasi workspace menolak URL non-HTTPS, URL berisi kredensial, ID ganda, dan daftar profil tersembunyi yang tidak valid. Layout menyesuaikan jumlah profil yang terlihat.
+
+## Gmail di demo web
+
+- Panel Gmail meminta email lalu membuka dialog OAuth Google dengan scope `gmail.metadata`. Panel menampilkan pengirim dan subjek maksimal sepuluh pesan Inbox. Data ditahan di memori panel, dan token tidak disimpan.
+- Alur ini memerlukan `VITE_GOOGLE_CLIENT_ID` di Vercel serta OAuth Client tipe Web application untuk origin produksi.
+
+## Aplikasi Mac (DMG)
+
+- `npm run build:dmg` membuat DMG untuk arsitektur Mac yang sedang dipakai. Aplikasi membuka situs Vercel di jendela EZSPACE dengan sesi `persist:ezspace-web`.
+- Versi naik dari 0.1.0 (situs web dalam jendela) ke 0.2.0 (Gmail), 0.3.0 (layanan di panel), dan 0.3.1 (WhatsApp Web).
+- `EZSPACE-macOS-x64.dmg` diperiksa pada 3 Desember 2026. Isinya EZSPACE.app 0.3.1, bundle ID `com.ezspace.web`, binary Mach-O x86_64, dan tanda tangan ad hoc tanpa Team ID. Paket belum dinotariskan dan diabaikan oleh Git.
+
+## Gmail di aplikasi Mac
+
+- OAuth Client tipe Desktop app diimpor dari file JSON. Konfigurasi dienkripsi dengan `safeStorage` dan ditulis dengan izin 0600. Client tipe Web ditolak.
+- Login berjalan di browser sistem lewat OAuth PKCE (S256) dengan callback `127.0.0.1` dan validasi `state`. Setelah izin diberikan, panel menampilkan pengirim dan subjek hingga sepuluh pesan Inbox. Isi email dan pengiriman email belum tersedia.
+
+## Layanan di panel workspace
+
+- Tiga profil Gmail digabung menjadi satu baris sidebar. Layanan yang diklik dibuka di slot Gmail yang dipilih, dan tombol **Tutup** mengembalikan slot ke Gmail.
+- Di aplikasi Mac, setiap layanan memakai `WebContentsView` dengan partition persisten per slot dan origin. URL dibatasi ke HTTPS tanpa kredensial, dan ukuran view dibatasi ke dalam jendela. Versi web memakai iframe jika situs mengizinkan.
+- Untuk `web.whatsapp.com`, token Electron/EZSPACE dihapus dari user agent agar WhatsApp Web mengenali Chromium.
+
+## Verifikasi terakhir
+
+Dijalankan pada 3 Desember 2026 untuk commit `912c6a1`, di macOS 26.6.2 x86_64 dengan Node 26.0.0, npm 11.12.1, dan Electron 45.6.0.
+
+- `npm test` lulus 5 dari 5 tes dalam 12,8 detik:
+  - impor konfigurasi Desktop app diterima dan client Web ditolak
+  - OAuth desktop memakai PKCE dan menolak `state` yang salah (dengan kode palsu, tanpa akun Google)
+  - panel layanan hanya menerima HTTPS dan tetap dalam ukuran jendela
+  - layout memenuhi batas panel dan beralih ke profil aktif pada ukuran sempit
+  - Electron memisahkan tiga sesi, mengubah layout, melepas view, dan memulihkan workspace
+- Build Vite menampilkan peringatan direktif `"use client"` dari `lucide-react`. Peringatan ini tidak menggagalkan build.
+
+## Belum diverifikasi
+
+- Login Gmail dengan akun Google nyata, baik di demo web maupun di aplikasi Mac. Tes otomatis hanya memakai kode OAuth palsu.
+- Pemindaian QR WhatsApp Web di aplikasi Mac 0.3.1, serta Drive, Claude, dan ChatGPT di dalam panel.
+- Instalasi DMG ke Applications dan peluncuran pertama di Gatekeeper. Paket belum dinotariskan.
+- Konfigurasi `VITE_GOOGLE_CLIENT_ID` dan versi yang sedang ter-deploy di Vercel.
+- Pengukuran startup dan memori Intel, DMG arm64, EXE NSIS x64, serta minimum OS.
+- URL resmi INAPSI belum dikonfirmasi.
