@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { profiles } from '../shared/layout'
 import type { Profile } from '../shared/layout'
 import { blocksFraming } from '../shared/services'
 import type { Service } from '../shared/services'
@@ -10,8 +9,7 @@ type Bounds = { x: number; y: number; width: number; height: number }
 declare global {
   interface Window {
     ezspaceMacServices?: {
-      accounts?: boolean
-      show: (slot: Profile, id: string, url: string, bounds: Bounds, account: Profile) => Promise<void>
+      show: (slot: Profile, id: string, url: string, bounds: Bounds) => Promise<void>
       close: (slot: Profile) => Promise<void>
       onStatus: (listener: (slot: Profile, status: Status) => void) => () => void
     }
@@ -24,10 +22,8 @@ const statusText: Record<Exclude<Status, 'ready'>, string> = {
   failed: 'Layanan gagal dimuat. Coba buka di browser.',
 }
 
-export function WorkspaceService({ slot, service, account }: { slot: Profile; service: Service; account: Profile }) {
-  // Mac apps before 0.4.0 would open accounts 2 and 3 in the account 1 session.
-  const needsUpdate = Boolean(window.ezspaceMacServices) && !window.ezspaceMacServices?.accounts && account !== 'A'
-  const native = needsUpdate ? undefined : window.ezspaceMacServices
+export function WorkspaceService({ slot, service }: { slot: Profile; service: Service }) {
+  const native = window.ezspaceMacServices
   const area = useRef<HTMLDivElement>(null)
   const [status, setStatus] = useState<Status>('loading')
 
@@ -44,7 +40,7 @@ export function WorkspaceService({ slot, service, account }: { slot: Profile; se
       frame = requestAnimationFrame(() => {
         if (!active || !target) return
         const { x, y, width, height } = target.getBoundingClientRect()
-        void native?.show(slot, service.id, service.url, { x, y, width, height }, account).catch(() => {
+        void native?.show(slot, service.id, service.url, { x, y, width, height }).catch(() => {
           if (active) setStatus('failed')
         })
       })
@@ -63,17 +59,15 @@ export function WorkspaceService({ slot, service, account }: { slot: Profile; se
       unsubscribe()
       void native.close(slot).catch(() => {})
     }
-  }, [native, service.id, service.url, slot, account])
+  }, [native, service.id, service.url, slot])
 
   const url = new URL(service.url)
   const onlyExternal = url.hostname === 'accounts.google.com' || url.hostname === 'mail.google.com'
   const currentStatus = onlyExternal ? 'external' : status
-  const noFrame = needsUpdate || (!native && !onlyExternal && blocksFraming(service.url))
+  const noFrame = !native && !onlyExternal && blocksFraming(service.url)
   // Mac apps before 0.3.0 expose the Gmail bridge but not the service bridge.
-  const noFrameText = needsUpdate
-    ? `Perbarui EZSPACE untuk Mac ke versi 0.4.0 atau lebih baru untuk memakai akun ${profiles.indexOf(account) + 1}.`
-    : window.ezspaceMacGmail
-    ? `Perbarui EZSPACE untuk Mac ke versi 0.4.0 atau lebih baru agar ${service.name} tampil di panel ini.`
+  const noFrameText = window.ezspaceMacGmail
+    ? `Perbarui EZSPACE untuk Mac ke versi 0.3.2 atau lebih baru agar ${service.name} tampil di panel ini.`
     : `${service.name} tidak mengizinkan tampil di versi web. Buka lewat aplikasi EZSPACE untuk Mac atau di browser.`
   return <>
     <div className="service-toolbar">

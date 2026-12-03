@@ -62,11 +62,12 @@
 - Bug direproduksi dengan aplikasi 0.3.1 dan direktori data sementara: menambahkan iframe ke halaman WhatsApp menyembunyikan panel. Dengan DMG 0.3.2, panel tetap tampil setelah iframe ditambahkan, dan memuat ulang halaman utama menyembunyikan panel sesaat lalu menampilkannya lagi. `npm test` lulus 6 dari 6 tes.
 - EZSPACE 0.3.2 dipasang ke `dist/macos` dan dibuka. WhatsApp tampil di panel Layout 1 dengan daftar obrolan, tanpa perlu memindai QR lagi.
 
-## Panel bebas dan akun 1–3
+## Panel bebas dan akun layanan
 
 - Panel tidak lagi terikat ke Gmail. Sidebar menulis panel tujuan (**Buka di panel N**). Tanpa pilihan, layanan mengisi panel kosong, lalu panel yang menampilkan Gmail. Klik judul panel untuk memilih tujuan. Satu akun layanan hanya tampil di satu panel dan berpindah jika dibuka di panel lain. Gmail N yang sudah tampil di panel lain membuat panel bawaannya kosong.
-- WhatsApp, Claude, ChatGPT, dan layanan tambahan punya tombol akun 1–3. Drive dan layanan `*.google.com` tetap satu akun karena login Google diblokir di dalam panel.
-- Di aplikasi Mac 0.4.0, akun 1 memakai nama partition lama, sehingga login WhatsApp tetap berlaku. Akun 2 dan 3 memakai partition sendiri. Aplikasi 0.3.x tanpa dukungan akun menampilkan pesan pembaruan untuk akun 2 dan 3.
+- Sejak 0.4.0, WhatsApp, Claude, ChatGPT, dan layanan tambahan sempat punya tombol akun 1–3. Atas permintaan pengguna, semuanya kembali satu akun, dan kini hanya Gmail yang punya akun 1–3. Drive dan layanan `*.google.com` sejak awal satu akun karena login Google diblokir di dalam panel.
+- Panel layanan selalu memakai akun 1. Di aplikasi Mac, akun 1 memakai nama partition sejak 0.3.0, sehingga login WhatsApp yang sudah tertaut tetap berlaku. Partition akun 2 dan 3 di aplikasi Mac 0.4.0 tidak lagi dibuka oleh sidebar. Pembaruan ini hanya mengubah situs Vercel, jadi tidak perlu DMG baru.
+- Di build web lokal (browser bawaan), sidebar menampilkan Gmail 1–3 lalu tombol tunggal Drive, WhatsApp, Claude, dan ChatGPT. Layout 3 mengisi WhatsApp lalu Claude ke panel 1 dan 2 dengan judul tanpa nomor, dan konsol bersih. `npm test` lulus 8 dari 8 tes. Pada satu putaran, tes PoC Electron sempat gagal saat menyeret pembatas panel (waktu habis 30 detik), lalu lulus pada dua putaran berikutnya.
 - Diuji pada 3 Desember 2026. Di build web lokal (browser bawaan), Layout 2 mengisi WhatsApp 1 lalu Claude 1 ke panel 1 dan 2. Memilih panel 2 lalu membuka ChatGPT 2 mengganti panel 2, dan WhatsApp 1 berpindah ke panel yang dipilih. Panel kosong terisi lebih dulu. Tampilan 375 px tetap rapi, dan konsol bersih.
 - DMG 0.4.0 dijalankan dengan direktori data sementara dan renderer lokal yang disajikan di origin Vercel. WhatsApp 1 dan 2 tampil berdampingan dengan QR masing-masing. Partition WhatsApp 1 sama dengan nama lama, sedangkan WhatsApp 2 berbeda. `npm test` lulus 8 dari 8 tes.
 - Di aplikasi Mac 0.4.0, tombol akun 3 terpotong di tepi sidebar karena kolom grid navigasi melebar mengikuti "WhatsApp" dan tiga tombolnya. Sidebar dilebarkan dari 180 ke 200 px, kolom navigasi dibatasi `minmax(0, 1fr)`, dan tombol akun menjadi 24 px. Di build web lokal, sidebar tidak lagi meluap, "WhatsApp" tampil utuh, dan nama layanan panjang terpotong dengan elipsis.
@@ -87,7 +88,6 @@ Dijalankan untuk commit `912c6a1`, di macOS 26.6.2 x86_64 dengan Node 26.0.0, np
 
 - Login Gmail dengan akun Google nyata, baik di demo web maupun di aplikasi Mac. Tes otomatis hanya memakai kode OAuth palsu.
 - Drive, Claude, dan ChatGPT di dalam panel aplikasi Mac. WhatsApp sudah tampil dan tertaut di 0.3.2.
-- Login WhatsApp, Claude, atau ChatGPT di akun 2 dan 3 dengan akun nyata. Pengujian baru memastikan sesi terpisah dan QR tampil.
 - Pilihan panel dan isi panel belum tersimpan setelah aplikasi ditutup.
 - Instalasi DMG ke Applications dan peluncuran pertama di Gatekeeper. Paket belum dinotariskan.
 - Konfigurasi `VITE_GOOGLE_CLIENT_ID` dan versi yang sedang ter-deploy di Vercel.

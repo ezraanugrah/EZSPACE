@@ -62,10 +62,10 @@ Masukkan email pada Gmail 1, 2, atau 3, lalu klik **Hubungkan Gmail**. Browser s
 
 ### Membuka layanan di My Workspace
 
-Klik angka di samping layanan untuk membukanya. Angka 1–3 adalah akun: WhatsApp 1, 2, dan 3 memakai login terpisah, sama seperti Gmail 1–3. Hal yang sama berlaku untuk Claude, ChatGPT, dan layanan tambahan. Drive hanya punya satu akun karena login Google tidak berjalan di dalam panel.
+Klik nama layanan di sidebar untuk membukanya. Hanya Gmail yang punya akun 1–3. WhatsApp, Drive, Claude, ChatGPT, dan layanan tambahan masing-masing memakai satu akun.
 
-Layanan terbuka di panel yang tertulis di sidebar, misalnya **Buka di panel 2**. Kalau belum memilih, EZSPACE mengisi panel kosong lebih dulu, lalu panel yang menampilkan Gmail. Klik judul panel untuk menjadikannya tujuan. Satu akun layanan hanya tampil di satu panel, jadi membukanya di panel lain akan memindahkannya. Klik **Tutup** di header panel untuk mengembalikan panel ke Gmail.
+Layanan terbuka di panel yang tertulis di sidebar, misalnya **Buka di panel 2**. Kalau belum memilih, EZSPACE mengisi panel kosong lebih dulu, lalu panel yang menampilkan Gmail. Klik judul panel untuk menjadikannya tujuan. Satu layanan hanya tampil di satu panel, jadi membukanya di panel lain akan memindahkannya. Klik **Tutup** di header panel untuk mengembalikan panel ke Gmail.
 
-Pada aplikasi Mac 0.4.0, setiap akun layanan memakai sesi browser sendiri. Akun 1 memakai sesi yang sama dengan versi sebelumnya, jadi login lama tetap berlaku. Aplikasi Mac 0.3.x hanya membuka akun 1 dan meminta pembaruan untuk akun 2 dan 3. Situs yang memerlukan navigasi lintas domain atau login Google bisa dibuka lewat **Buka di browser**. Versi web menampilkan situs di iframe jika situs mengizinkan.
+Di aplikasi Mac, setiap layanan memakai sesi browser sendiri, dan login tetap tersimpan setelah aplikasi ditutup. Situs yang memerlukan navigasi lintas domain atau login Google bisa dibuka lewat **Buka di browser**. Versi web menampilkan situs di iframe jika situs mengizinkan.
 
-Untuk WhatsApp, gunakan aplikasi Mac 0.3.2 atau lebih baru. Versi 0.3.1 menampilkan QR, tetapi panel bisa tertahan di "Memuat layanan…" setelah QR dipindai. Klik **WhatsApp 1**, **2**, atau **3**, lalu pindai QR yang tampil melalui **WhatsApp di HP → Perangkat tertaut → Tautkan perangkat**. Tampilan **Layout 1** memberi QR ruang paling lebar.
+Untuk WhatsApp, gunakan aplikasi Mac 0.3.2 atau lebih baru. Versi 0.3.1 menampilkan QR, tetapi panel bisa tertahan di "Memuat layanan…" setelah QR dipindai. Klik **WhatsApp**, lalu pindai QR yang tampil melalui **WhatsApp di HP → Perangkat tertaut → Tautkan perangkat**. Tampilan **Layout 1** memberi QR ruang paling lebar.
