@@ -2,7 +2,8 @@ const { contextBridge, ipcRenderer } = require('electron')
 
 if (process.isMainFrame && location.origin === 'https://ezspaceid.vercel.app') {
   contextBridge.exposeInMainWorld('ezspaceMacServices', {
-    show: (slot, id, url, bounds) => ipcRenderer.invoke('service:show', slot, id, url, bounds),
+    accounts: true,
+    show: (slot, id, url, bounds, account) => ipcRenderer.invoke('service:show', slot, id, url, bounds, account),
     close: slot => ipcRenderer.invoke('service:close', slot),
     onStatus: listener => {
       const handler = (_event, slot, status) => listener(slot, status)

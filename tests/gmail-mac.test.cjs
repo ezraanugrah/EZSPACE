@@ -39,3 +39,13 @@ test('panel layanan hanya menerima HTTPS dan tetap dalam ukuran jendela', () => 
     { x: 0, y: 10, width: 250, height: 590 })
   assert.equal(serviceBounds({ x: 0, y: 0, width: Infinity, height: 100 }, [250, 600]), undefined)
 })
+
+test('akun 1 memakai sesi lama, akun 2 dan 3 memakai sesi sendiri', () => {
+  const { servicePartition } = require('../packaging/macos/services.cjs')
+  const origin = 'https://web.whatsapp.com'
+  const legacy = 'persist:workspace-service-' + createHash('sha256').update(`whatsapp:${origin}`).digest('hex')
+  assert.equal(servicePartition('whatsapp', 'A', origin), legacy)
+  const names = ['A', 'B', 'C'].map(account => servicePartition('whatsapp', account, origin))
+  assert.equal(new Set(names).size, 3)
+  assert.notEqual(servicePartition('claude', 'B', 'https://claude.ai'), servicePartition('chatgpt', 'B', 'https://claude.ai'))
+})

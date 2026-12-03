@@ -37,8 +37,8 @@
 ## Aplikasi Mac (DMG)
 
 - `npm run build:dmg` membuat DMG untuk arsitektur Mac yang sedang dipakai. Aplikasi membuka situs Vercel di jendela EZSPACE dengan sesi `persist:ezspace-web`.
-- Versi naik dari 0.1.0 (situs web dalam jendela) ke 0.2.0 (Gmail), 0.3.0 (layanan di panel), 0.3.1 (WhatsApp Web), dan 0.3.2 (panel tidak lagi tersembunyi setelah memuat frame kecil).
-- `EZSPACE-macOS-x64.dmg` diperiksa pada 3 Desember 2026. Isinya EZSPACE.app 0.3.2, bundle ID `com.ezspace.web`, binary Mach-O x86_64, dan tanda tangan ad hoc tanpa Team ID. Paket belum dinotariskan dan diabaikan oleh Git.
+- Versi naik dari 0.1.0 (situs web dalam jendela) ke 0.2.0 (Gmail), 0.3.0 (layanan di panel), 0.3.1 (WhatsApp Web), 0.3.2 (panel tidak lagi tersembunyi setelah memuat frame kecil), dan 0.4.0 (pilihan panel dan akun 1–3 per layanan).
+- `EZSPACE-macOS-x64.dmg` diperiksa pada 3 Desember 2026. Isinya EZSPACE.app 0.4.0, bundle ID `com.ezspace.web`, binary Mach-O x86_64, dan tanda tangan ad hoc tanpa Team ID. Paket belum dinotariskan dan diabaikan oleh Git.
 
 ## Gmail di aplikasi Mac
 
@@ -48,7 +48,7 @@
 ## Layanan di panel workspace
 
 - Tiga profil Gmail digabung menjadi satu baris sidebar. Layanan yang diklik dibuka di slot Gmail yang dipilih, dan tombol **Tutup** mengembalikan slot ke Gmail.
-- Di aplikasi Mac, setiap layanan memakai `WebContentsView` dengan partition persisten per slot dan origin. URL dibatasi ke HTTPS tanpa kredensial, dan ukuran view dibatasi ke dalam jendela. Versi web memakai iframe jika situs mengizinkan.
+- Di aplikasi Mac, setiap layanan memakai `WebContentsView` dengan partition persisten per ID layanan dan origin, dan sejak 0.4.0 juga per akun. URL dibatasi ke HTTPS tanpa kredensial, dan ukuran view dibatasi ke dalam jendela. Versi web memakai iframe jika situs mengizinkan.
 - Untuk `web.whatsapp.com`, token Electron/EZSPACE dihapus dari user agent agar WhatsApp Web mengenali Chromium.
 
 ## Panel WhatsApp kosong
@@ -60,6 +60,14 @@
 - Setelah aplikasi diganti ke 0.3.1, WhatsApp termuat dan sudah tertaut, tetapi panel tertahan di "Memuat layanan…". Penyebabnya, `did-start-loading` juga terpicu oleh subframe, sedangkan `did-finish-load` hanya terpicu oleh frame utama, sehingga view yang sudah siap disembunyikan lagi. Versi 0.3.2 hanya menandai status memuat saat navigasi frame utama.
 - Bug direproduksi dengan aplikasi 0.3.1 dan direktori data sementara: menambahkan iframe ke halaman WhatsApp menyembunyikan panel. Dengan DMG 0.3.2, panel tetap tampil setelah iframe ditambahkan, dan memuat ulang halaman utama menyembunyikan panel sesaat lalu menampilkannya lagi. `npm test` lulus 6 dari 6 tes.
 - EZSPACE 0.3.2 dipasang ke `dist/macos` dan dibuka. WhatsApp tampil di panel Layout 1 dengan daftar obrolan, tanpa perlu memindai QR lagi.
+
+## Panel bebas dan akun 1–3
+
+- Panel tidak lagi terikat ke Gmail. Sidebar menulis panel tujuan (**Buka di panel N**). Tanpa pilihan, layanan mengisi panel kosong, lalu panel yang menampilkan Gmail. Klik judul panel untuk memilih tujuan. Satu akun layanan hanya tampil di satu panel dan berpindah jika dibuka di panel lain. Gmail N yang sudah tampil di panel lain membuat panel bawaannya kosong.
+- WhatsApp, Claude, ChatGPT, dan layanan tambahan punya tombol akun 1–3. Drive dan layanan `*.google.com` tetap satu akun karena login Google diblokir di dalam panel.
+- Di aplikasi Mac 0.4.0, akun 1 memakai nama partition lama, sehingga login WhatsApp tetap berlaku. Akun 2 dan 3 memakai partition sendiri. Aplikasi 0.3.x tanpa dukungan akun menampilkan pesan pembaruan untuk akun 2 dan 3.
+- Diuji pada 3 Desember 2026. Di build web lokal (browser bawaan), Layout 2 mengisi WhatsApp 1 lalu Claude 1 ke panel 1 dan 2. Memilih panel 2 lalu membuka ChatGPT 2 mengganti panel 2, dan WhatsApp 1 berpindah ke panel yang dipilih. Panel kosong terisi lebih dulu. Tampilan 375 px tetap rapi, dan konsol bersih.
+- DMG 0.4.0 dijalankan dengan direktori data sementara dan renderer lokal yang disajikan di origin Vercel. WhatsApp 1 dan 2 tampil berdampingan dengan QR masing-masing. Partition WhatsApp 1 sama dengan nama lama, sedangkan WhatsApp 2 berbeda. `npm test` lulus 8 dari 8 tes.
 
 ## Verifikasi 3 Desember 2026
 
@@ -77,6 +85,8 @@ Dijalankan untuk commit `912c6a1`, di macOS 26.6.2 x86_64 dengan Node 26.0.0, np
 
 - Login Gmail dengan akun Google nyata, baik di demo web maupun di aplikasi Mac. Tes otomatis hanya memakai kode OAuth palsu.
 - Drive, Claude, dan ChatGPT di dalam panel aplikasi Mac. WhatsApp sudah tampil dan tertaut di 0.3.2.
+- Login WhatsApp, Claude, atau ChatGPT di akun 2 dan 3 dengan akun nyata. Pengujian baru memastikan sesi terpisah dan QR tampil.
+- Pilihan panel dan isi panel belum tersimpan setelah aplikasi ditutup.
 - Instalasi DMG ke Applications dan peluncuran pertama di Gatekeeper. Paket belum dinotariskan.
 - Konfigurasi `VITE_GOOGLE_CLIENT_ID` dan versi yang sedang ter-deploy di Vercel.
 - Pengukuran startup dan memori Intel, DMG arm64, EXE NSIS x64, serta minimum OS.

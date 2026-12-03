@@ -28,6 +28,15 @@ test('versi web tidak memakai iframe untuk layanan yang menolak frame', () => {
   assert.equal(blocksFraming('bukan url'), false)
 })
 
+test('akun 1–3 tersedia untuk layanan selain Google', () => {
+  const { multiAccount, services } = require('../dist/electron/shared/services.js')
+  assert.deepEqual(services.filter(service => multiAccount(service.url)).map(service => service.id),
+    ['whatsapp', 'claude', 'chatgpt'])
+  assert.equal(multiAccount('https://docs.google.com/'), false)
+  assert.equal(multiAccount('https://example.com/'), true)
+  assert.equal(multiAccount('bukan url'), false)
+})
+
 async function panels(app, expectedCount) {
   return app.evaluate(async ({ BrowserWindow }, count) => {
     const window = BrowserWindow.getAllWindows()[0]

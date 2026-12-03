@@ -15,6 +15,14 @@ function googleLogin(host) {
   return host === 'accounts.google.com' || host === 'mail.google.com'
 }
 
+const accounts = ['A', 'B', 'C']
+
+// Account A keeps the partition name used before accounts existed, so existing logins survive.
+function servicePartition(id, account, origin) {
+  const seed = account === 'A' ? `${id}:${origin}` : `${id}:${account}:${origin}`
+  return `persist:workspace-service-${createHash('sha256').update(seed).digest('hex')}`
+}
+
 function serviceBounds(bounds, [width, height]) {
   if (!bounds || !['x', 'y', 'width', 'height'].every(key => Number.isFinite(bounds[key]))) return
   const x = Math.max(0, Math.min(width, Math.round(bounds.x)))
@@ -40,8 +48,8 @@ function installServiceViews(window, register) {
     if (!window.webContents.isDestroyed()) window.webContents.send('service:status', slot, status)
   }
 
-  function attach(slot, id, url, bounds) {
-    const key = `${id}:${url.href}`
+  function attach(slot, id, url, bounds, account) {
+    const key = `${id}:${account}:${url.href}`
     const existing = views.get(slot)
     if (existing?.key === key) {
       existing.view.setBounds(bounds)
@@ -53,8 +61,7 @@ function installServiceViews(window, register) {
       return
     }
 
-    const partition = createHash('sha256').update(`${id}:${url.origin}`).digest('hex')
-    const isolated = session.fromPartition(`persist:workspace-service-${partition}`)
+    const isolated = session.fromPartition(servicePartition(id, account, url.origin))
     if (!configured.has(isolated)) {
       configured.add(isolated)
       isolated.setPermissionCheckHandler(() => false)
@@ -121,17 +128,18 @@ function installServiceViews(window, register) {
     })
   }
 
-  register('service:show', (slot, id, value, requested) => {
-    if (!['A', 'B', 'C'].includes(slot) || typeof id !== 'string' || !/^[a-z0-9-]{1,48}$/.test(id)) {
+  register('service:show', (slot, id, value, requested, account = 'A') => {
+    if (!accounts.includes(slot) || !accounts.includes(account)
+      || typeof id !== 'string' || !/^[a-z0-9-]{1,48}$/.test(id)) {
       throw new Error('Layanan workspace tidak valid.')
     }
     const url = serviceUrl(value)
     const bounds = serviceBounds(requested, window.getContentSize())
     if (!url || !bounds) throw new Error('URL atau ukuran panel tidak valid.')
-    attach(slot, id, url, bounds)
+    attach(slot, id, url, bounds, account)
   })
   register('service:close', slot => {
-    if (!['A', 'B', 'C'].includes(slot)) throw new Error('Panel workspace tidak valid.')
+    if (!accounts.includes(slot)) throw new Error('Panel workspace tidak valid.')
     close(slot)
   })
 
@@ -144,4 +152,4 @@ function installServiceViews(window, register) {
   window.on('close', closeAll)
 }
 
-module.exports = { installServiceViews, serviceBounds, serviceUrl }
+module.exports = { installServiceViews, serviceBounds, servicePartition, serviceUrl }

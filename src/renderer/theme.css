@@ -103,18 +103,19 @@ nav { gap: 8px; }
 }
 .profile:hover { background: #30303d; }
 .profile[aria-pressed="true"] { background: #7049c6; color: #fff; }
-.gmail-picker {
+.account-picker {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   min-height: 46px;
   padding: 6px 8px;
   border-radius: 10px;
   background: #20202b;
 }
-.gmail-picker span { margin-right: auto; padding-left: 4px; font-size: 16px; }
-.gmail-picker button { min-width: 30px; padding-inline: 5px; color: #c4adff; font-weight: 600; }
-.gmail-picker button[aria-pressed="true"] { background: #7049c6; border-color: transparent; color: #fff; }
+.account-picker span { flex: 1; min-width: 0; padding-left: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 16px; }
+.account-picker button { flex: none; min-width: 26px; padding-inline: 4px; color: #c4adff; font-weight: 600; }
+.account-picker button[aria-pressed="true"] { background: #7049c6; border-color: transparent; color: #fff; }
+.target-hint { margin: 0 4px; color: #a1a1aa; font-size: 12px; }
 .profile:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
 .workspace { border-bottom: 0; padding-inline: 28px 16px; }
 .workspace h1 { font-size: clamp(19px, 2.4vw, 32px); letter-spacing: -.025em; }
@@ -147,7 +148,7 @@ nav { gap: 8px; }
 
 @media (max-width: 600px) {
   .web-demo nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .web-demo .gmail-picker { grid-column: 1 / -1; }
+  .web-demo .account-picker { grid-column: 1 / -1; }
   .web-demo .brand { margin-bottom: 12px; }
   .web-demo .panel-title { min-height: 36vh; }
 }
@@ -201,6 +202,11 @@ nav { gap: 8px; }
 @media (max-width: 600px) { .web-demo .gmail-panel { height: auto; } }
 
 .panel-service { display: flex; flex-direction: column; }
+.panel-target { box-shadow: inset 0 0 0 2px #7049c6; }
+.panel-select { display: block; min-height: 0; max-width: 100%; padding: 0; text-align: left; border: 0; overflow: hidden; background: transparent; font: inherit; white-space: nowrap; text-overflow: ellipsis; }
+.panel-select:hover, .panel-select[aria-pressed="true"] { background: transparent; color: inherit; }
+.panel-header h2 { min-width: 0; }
+.panel-empty { height: calc(100% - 42px); margin: 0; padding: 16px; display: grid; place-items: center; color: #a1a1aa; text-align: center; }
 .panel-service .panel-header { flex: 0 0 42px; }
 .panel-service h2 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .service-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px; }

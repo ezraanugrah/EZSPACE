@@ -19,6 +19,16 @@ export function blocksFraming(input: string) {
   }
 }
 
+// Google sign-in is blocked inside panels, so a second or third Google account could never sign in there.
+export function multiAccount(input: string) {
+  try {
+    const host = new URL(input).hostname
+    return host !== 'google.com' && !host.endsWith('.google.com')
+  } catch {
+    return false
+  }
+}
+
 export function normalizeServiceUrl(input: string): string | undefined {
   if (input.length > 2048) return
   try {

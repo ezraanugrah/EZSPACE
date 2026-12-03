@@ -2,7 +2,7 @@ import { RotateCw, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { getLayout, gutter, header, initialWorkspace, profileLabels, profiles, resizeRatio } from '../shared/layout'
-import { services } from '../shared/services'
+import { multiAccount, services } from '../shared/services'
 import type { Profile, Workspace } from '../shared/layout'
 import '@fontsource/inter/latin-400.css'
 import '@fontsource/inter/latin-600.css'
@@ -28,6 +28,12 @@ const desktop = window.ezspace
 const webDemo = !desktop && (location.protocol === 'http:' || location.protocol === 'https:')
 const workspaceApi = desktop ?? (webDemo ? browserWorkspace : undefined)
 
+// A panel shows Gmail for `account` unless `service` names a sidebar link.
+type PanelContent = { service?: string; account: Profile }
+const panelNumber = (profile: Profile) => profiles.indexOf(profile) + 1
+const sameContent = (a?: PanelContent, b?: PanelContent) =>
+  Boolean(a && b && a.service === b.service && a.account === b.account)
+
 function App() {
   const [workspace, setWorkspace] = useState(initialWorkspace)
   const [size, setSize] = useState({ width: innerWidth, height: innerHeight })
@@ -35,7 +41,8 @@ function App() {
   const [error, setError] = useState('')
   const [settings, setSettings] = useState(false)
   const [demoLabels, setDemoLabels] = useState(false)
-  const [selectedServices, setSelectedServices] = useState<Partial<Record<Profile, string>>>({})
+  const [contents, setContents] = useState<Partial<Record<Profile, PanelContent>>>({})
+  const [focus, setFocus] = useState<Profile>()
   const [dragRatio, setDragRatio] = useState<number>()
   const saving = useRef(false)
   const links = workspace.links ?? services
@@ -43,9 +50,15 @@ function App() {
   const visibleProfiles = profiles.filter(profile => !hiddenProfiles.includes(profile))
   const activeProfile = visibleProfiles.includes(workspace.active) ? workspace.active : visibleProfiles[0]
   const visibleLayout = getLayout(size.width, size.height, workspace)
-  const panels = !visibleLayout.length && links.some(link => link.id === selectedServices.A)
+  const panels = !visibleLayout.length && links.some(link => link.id === contents.A?.service)
     ? getLayout(size.width, size.height, { ...initialWorkspace, mode: 'single' })
     : visibleLayout
+  const shownPanels = panels.map(panel => panel.profile)
+  // Sidebar clicks go to the panel the user picked, else an empty panel, else one that shows Gmail.
+  const target: Profile = (focus && shownPanels.includes(focus) ? focus : undefined)
+    ?? shownPanels.find(profile => !contentOf(profile))
+    ?? shownPanels.find(profile => !contentOf(profile)?.service)
+    ?? (activeProfile && shownPanels.includes(activeProfile) ? activeProfile : shownPanels[0]) ?? 'A'
   const divider = getLayout(size.width, size.height, { ...workspace, ratio: dragRatio ?? workspace.ratio })[0]
 
   useEffect(() => {
@@ -61,6 +74,30 @@ function App() {
     window.addEventListener('resize', resize)
     return () => window.removeEventListener('resize', resize)
   }, [])
+
+  function contentOf(profile: Profile): PanelContent | undefined {
+    const explicit = contents[profile]
+    if (explicit) return explicit
+    // Leave the panel free rather than showing a Gmail account that another panel already shows.
+    const shownElsewhere = panels.some(panel => panel.profile !== profile
+      && !contents[panel.profile]?.service && contents[panel.profile]?.account === profile)
+    return shownElsewhere ? undefined : { account: profile }
+  }
+
+  const isShown = (content: PanelContent) => shownPanels.some(profile => sameContent(contentOf(profile), content))
+
+  function open(content: PanelContent) {
+    const shownIn = shownPanels.find(profile => sameContent(contentOf(profile), content))
+    if (shownIn && (!focus || focus === shownIn || !shownPanels.includes(focus))) return
+    setContents(current => {
+      const next = { ...current, [target]: content }
+      // Two views of one session fight over it, and WhatsApp Web allows a single window.
+      if (content.service) for (const profile of profiles) {
+        if (profile !== target && sameContent(next[profile], content)) delete next[profile]
+      }
+      return next
+    })
+  }
 
   async function save(update: Partial<Workspace>) {
     if (!workspaceApi || !ready || saving.current) return false
@@ -81,24 +118,31 @@ function App() {
     <aside>
       <div className="brand">EZSPACE</div>
       <nav aria-label="Layanan workspace">
-        {visibleProfiles.length > 0 && <div className="gmail-picker" role="group" aria-label="Profil Gmail">
+        {!desktop && ready && panels.length > 1 && <p className="target-hint" role="status">Buka di panel {panelNumber(target)}</p>}
+        {visibleProfiles.length > 0 && <div className="account-picker" role="group" aria-label="Profil Gmail">
           <span>Gmail</span>
           {visibleProfiles.map(profile => <button key={profile} type="button"
-            aria-label={profileLabels[profile]} aria-pressed={activeProfile === profile && !selectedServices[profile]} disabled={!ready}
-            onClick={() => {
-              setSelectedServices(current => ({ ...current, [profile]: undefined }))
-              void save({ active: profile })
-            }}>
-            {profiles.indexOf(profile) + 1}
+            aria-label={profileLabels[profile]} disabled={!ready}
+            aria-pressed={desktop ? activeProfile === profile : isShown({ account: profile })}
+            onClick={() => desktop ? void save({ active: profile }) : open({ account: profile })}>
+            {panelNumber(profile)}
           </button>)}
         </div>}
-        {links.map(({ id, name }) => desktop
+        {links.map(({ id, name, url }) => desktop
           ? <button key={id} className="profile" onClick={() => {
             void desktop.openService(id).catch(() => setError('Layanan gagal dibuka.'))
           }}>{name}</button>
-          : <button key={id} className="profile" disabled={!ready}
-              aria-pressed={panels.some(panel => selectedServices[panel.profile] === id)}
-              onClick={() => setSelectedServices(current => ({ ...current, [activeProfile ?? 'A']: id }))}>{name}</button>)}
+          : multiAccount(url)
+            ? <div key={id} className="account-picker" role="group" aria-label={name}>
+                <span title={name}>{name}</span>
+                {profiles.map(account => <button key={account} type="button" disabled={!ready}
+                  aria-label={`${name} ${panelNumber(account)}`} title={`Akun ${panelNumber(account)}`}
+                  aria-pressed={isShown({ service: id, account })}
+                  onClick={() => open({ service: id, account })}>{panelNumber(account)}</button>)}
+              </div>
+            : <button key={id} className="profile" disabled={!ready}
+                aria-pressed={isShown({ service: id, account: 'A' })}
+                onClick={() => open({ service: id, account: 'A' })}>{name}</button>)}
         <button className="profile" aria-expanded={settings} aria-controls="settings"
           onClick={() => setSettings(!settings)}>Settings</button>
       </nav>
@@ -124,13 +168,23 @@ function App() {
     <main aria-label="Panel workspace">
       {ready && panels.length === 0 && <p className="empty-workspace">Tampilkan profil demo melalui Settings.</p>}
       {ready && panels.map(panel => {
-        const selected = links.find(link => link.id === selectedServices[panel.profile])
-        return <section key={panel.profile} className={selected ? 'panel panel-service' : 'panel'}
+        const content = desktop ? undefined : contentOf(panel.profile)
+        const selected = links.find(link => link.id === content?.service)
+        const gmail = content && !content.service ? content.account : undefined
+        const title = desktop ? profileLabels[panel.profile]
+          : selected && content ? multiAccount(selected.url) ? `${selected.name} ${panelNumber(content.account)}` : selected.name
+          : gmail ? profileLabels[gmail] : `Panel ${panelNumber(panel.profile)}`
+        const choosable = !desktop && panels.length > 1
+        const isTarget = choosable && panel.profile === target
+        return <section key={panel.profile} className={['panel', selected && 'panel-service', isTarget && 'panel-target'].filter(Boolean).join(' ')}
           style={{ left: panel.x, top: panel.y - header, width: panel.width, height: panel.height + header }}>
           <div className="panel-header">
-            <h2>{selected?.name ?? profileLabels[panel.profile]}</h2>
-            {selected && <button type="button" aria-label={`Tutup ${selected.name}`}
-              onClick={() => setSelectedServices(current => ({ ...current, [panel.profile]: undefined }))}>
+            <h2>{choosable
+              ? <button type="button" className="panel-select" aria-pressed={isTarget}
+                  title="Buka layanan berikutnya di panel ini" onClick={() => setFocus(panel.profile)}>{title}</button>
+              : title}</h2>
+            {selected && <button type="button" aria-label={`Tutup ${title}`}
+              onClick={() => setContents(current => ({ ...current, [panel.profile]: undefined }))}>
               <X size={16} />
             </button>}
             {desktop && <button aria-label={`Muat ulang Profil ${panel.profile}`}
@@ -138,11 +192,12 @@ function App() {
               <RotateCw size={15} />
             </button>}
           </div>
-          {selected ? <WorkspaceService key={selected.id + selected.url} slot={panel.profile} service={selected} />
-            : webDemo
-              ? demoLabels ? <DemoPanel profile={panel.profile} />
-                : window.ezspaceMacGmail ? <MacGmailPanel profile={panel.profile} /> : <GmailPanel profile={panel.profile} />
-              : <p className="panel-title">{profileLabels[panel.profile]}</p>}
+          {selected && content ? <WorkspaceService key={`${selected.id}:${content.account}:${selected.url}`}
+              slot={panel.profile} service={selected} account={content.account} />
+            : desktop || !webDemo ? <p className="panel-title">{profileLabels[panel.profile]}</p>
+            : gmail ? demoLabels ? <DemoPanel profile={gmail} />
+                : window.ezspaceMacGmail ? <MacGmailPanel profile={gmail} /> : <GmailPanel profile={gmail} />
+            : <p className="panel-empty">Pilih layanan di sidebar untuk panel ini.</p>}
         </section>
       })}
       {ready && workspace.mode === 'dual' && panels.length === 2 && divider && <div className="splitter" role="separator" tabIndex={0}
