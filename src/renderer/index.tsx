@@ -1,8 +1,9 @@
-import { Columns2, FlaskConical, PanelTop, RotateCw, Square } from 'lucide-react'
+import { RotateCw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { getLayout, gutter, header, initialWorkspace, profiles, resizeRatio } from '../shared/layout'
-import type { Profile, Workspace } from '../shared/layout'
+import { getLayout, gutter, header, initialWorkspace, profileLabels, profiles, resizeRatio } from '../shared/layout'
+import { services } from '../shared/services'
+import type { Mode, Profile, Workspace } from '../shared/layout'
 import '@fontsource/inter/latin-400.css'
 import '@fontsource/inter/latin-600.css'
 import './theme.css'
@@ -13,6 +14,7 @@ declare global {
     ezspace: {
       readWorkspace: () => Promise<Workspace>
       setWorkspace: (workspace: Workspace) => Promise<Workspace>
+      openService: (name: string) => Promise<void>
       reload: (profile: Profile) => Promise<void>
     }
   }
@@ -27,6 +29,8 @@ function App() {
   const [size, setSize] = useState({ width: innerWidth, height: innerHeight })
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
+  const [settings, setSettings] = useState(false)
+  const [demoLabels, setDemoLabels] = useState(false)
   const [dragRatio, setDragRatio] = useState<number>()
   const saving = useRef(false)
   const panels = getLayout(size.width, size.height, workspace)
@@ -61,37 +65,49 @@ function App() {
 
   return <div className={webDemo ? 'web-demo' : undefined}>
     <aside>
-      <div className="brand"><PanelTop size={20} aria-hidden="true" /> EZSPACE</div>
-      <p className="tagline">Everything in One Space.</p>
-      <nav aria-label="Profil uji">
+      <div className="brand">EZSPACE</div>
+      <nav aria-label="Layanan workspace">
         {profiles.map(profile => <button key={profile} className="profile"
           aria-pressed={workspace.active === profile} disabled={!ready}
           onClick={() => void save({ active: profile })}>
-          <span className="avatar">{profile}</span> Profil {profile}
+          {profileLabels[profile]}
         </button>)}
+        {services.map(({ name, url }) => desktop
+          ? <button key={name} className="profile" onClick={() => {
+            void desktop.openService(name).catch(() => setError('Layanan gagal dibuka.'))
+          }}>{name}</button>
+          : <a key={name} className="profile" href={url} target="_blank" rel="noopener noreferrer">{name}</a>)}
+        <button className="profile" aria-expanded={settings} aria-controls="settings"
+          onClick={() => setSettings(!settings)}>Settings</button>
       </nav>
-      <div className="fixture"><FlaskConical size={15} aria-hidden="true" /> {webDemo ? 'Demo web' : 'Lingkungan uji lokal'}</div>
+      {settings && <div className="settings" id="settings">
+        {webDemo && <label><input type="checkbox" checked={demoLabels}
+          onChange={event => setDemoLabels(event.target.checked)} /> Label demo</label>}
+        <button onClick={() => void save(initialWorkspace)} disabled={!ready}>Reset layout</button>
+      </div>}
     </aside>
     <header className="workspace">
-      <div><h1>Workspace</h1>{error && <span className="error" role="alert">{error}</span>}</div>
-      <div className="layouts" role="group" aria-label="Layout">
-        <button aria-label="Single panel" aria-pressed={workspace.mode === 'single'} disabled={!ready}
-          onClick={() => void save({ mode: 'single' })}><Square size={16} /> Single</button>
-        <button aria-label="Dual panel" aria-pressed={workspace.mode === 'dual'} disabled={!ready}
-          onClick={() => void save({ mode: 'dual' })}><Columns2 size={16} /> Dual</button>
-      </div>
+      <div><h1>My Workspace</h1>{error && <span className="error" role="alert">{error}</span>}</div>
+      <select aria-label="Layout" value={workspace.mode} disabled={!ready}
+        onChange={event => void save({ mode: event.target.value as Mode })}>
+        <option value="single">Layout 1</option>
+        <option value="dual">Layout 2</option>
+        <option value="triple">Layout 3</option>
+      </select>
     </header>
     <main aria-label="Panel workspace">
       {ready && panels.map(panel => <section key={panel.profile} className="panel"
         style={{ left: panel.x, top: panel.y - header, width: panel.width, height: panel.height + header }}>
         <div className="panel-header">
-          <h2>Profil {panel.profile}</h2>
+          <h2>{profileLabels[panel.profile]}</h2>
           {desktop && <button aria-label={`Muat ulang Profil ${panel.profile}`}
             onClick={() => desktop.reload(panel.profile).catch(() => setError('Panel gagal dimuat ulang.'))}>
             <RotateCw size={15} />
           </button>}
         </div>
-        {webDemo ? <DemoPanel profile={panel.profile} /> : <p className="placeholder">Jika panel kosong, muat ulang dari header panel.</p>}
+        {webDemo && demoLabels
+          ? <DemoPanel profile={panel.profile} />
+          : <p className="panel-title">{profileLabels[panel.profile]}</p>}
       </section>)}
       {ready && panels.length === 2 && <div className="splitter" role="separator" tabIndex={0}
         aria-label="Ubah lebar panel" aria-orientation="vertical"

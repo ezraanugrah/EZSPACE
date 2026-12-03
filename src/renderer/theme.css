@@ -33,12 +33,8 @@ aside {
   border-right: 1px solid #30303d;
 }
 .brand { display: flex; align-items: center; gap: 9px; color: #c4adff; font-weight: 600; letter-spacing: .06em; }
-.tagline, .fixture, .placeholder { color: #a1a1aa; font-size: 12px; }
-.tagline { margin: 9px 0 28px; }
 nav { display: grid; gap: 7px; }
 .profile { justify-content: start; }
-.avatar { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 5px; background: #493368; }
-.fixture { position: absolute; bottom: 16px; display: flex; align-items: center; gap: 5px; }
 .workspace {
   height: 64px;
   margin-left: 180px;
@@ -50,11 +46,9 @@ nav { display: grid; gap: 7px; }
 }
 h1 { margin: 0; font-size: 17px; }
 .error { color: #fda4af; font-size: 12px; }
-.layouts { display: flex; gap: 4px; }
 .panel { position: absolute; background: #20202b; border-radius: 8px 8px 0 0; overflow: hidden; }
 .panel-header { height: 42px; padding: 0 8px 0 12px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #30303d; border-radius: 8px 8px 0 0; }
 h2 { margin: 0; font-size: 13px; font-weight: 600; }
-.placeholder { margin: 16px; }
 .splitter { position: absolute; cursor: col-resize; touch-action: none; z-index: 1; }
 .splitter:hover, .splitter:focus-visible { background: #8b5cf6; border-radius: 6px; }
 
@@ -85,11 +79,54 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
   .web-demo { min-height: 100dvh; display: flex; flex-direction: column; }
   body:has(.web-demo) { overflow: auto; }
   .web-demo aside { position: static; width: auto; padding: 12px; border-right: 0; }
-  .web-demo .tagline { margin: 6px 0 10px; }
-  .web-demo nav { display: flex; }
-  .web-demo .fixture { position: static; margin-top: 8px; }
   .web-demo .workspace { margin-left: 0; padding-inline: 12px; }
   .web-demo main { display: grid; padding: 12px; }
   .web-demo .panel { position: static; width: auto !important; height: auto !important; }
   .web-demo .demo-panel { height: auto; }
+}
+
+aside { padding: 26px 9px; overflow-y: auto; border-right: 0; border-radius: 0 14px 14px 0; }
+.brand { padding: 0 4px; margin: 0 0 24px; color: #a78bfa; font-size: 26px; letter-spacing: .035em; }
+nav { gap: 8px; }
+.profile {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 10px;
+  color: #f4f4f5;
+  background: #20202b;
+  font-size: 16px;
+  text-decoration: none;
+}
+.profile:hover { background: #30303d; }
+.profile[aria-pressed="true"] { background: #7049c6; color: #fff; }
+.profile:focus-visible, .workspace select:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
+.workspace { border-bottom: 0; padding-inline: 28px 16px; }
+.workspace h1 { font-size: clamp(19px, 2.4vw, 32px); letter-spacing: -.025em; }
+.workspace select {
+  min-height: 36px;
+  max-width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: #0f0f14;
+  color: #a78bfa;
+  font: inherit;
+  font-size: clamp(15px, 2vw, 24px);
+  cursor: pointer;
+}
+.panel { border-radius: 14px; box-shadow: inset 0 0 0 2px #30303d; }
+.panel-header { padding-inline: 14px 8px; background: #272735; border-radius: 14px 14px 8px 8px; }
+.panel-header h2 { font-size: clamp(16px, 2vw, 24px); font-weight: 400; }
+.panel-title { height: calc(100% - 42px); margin: 0; display: grid; place-items: center; color: #a78bfa; font-size: clamp(22px, 3vw, 38px); }
+.settings { margin-top: 12px; display: grid; gap: 8px; color: #f4f4f5; }
+.settings button { justify-self: start; background: #20202b; }
+
+@media (max-width: 600px) {
+  .web-demo nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .web-demo .brand { margin-bottom: 12px; }
+  .web-demo .panel-title { min-height: 36vh; }
 }

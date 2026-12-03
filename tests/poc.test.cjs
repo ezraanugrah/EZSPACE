@@ -7,11 +7,17 @@ const { _electron: electron } = require('playwright')
 const { getLayout, initialWorkspace, validWorkspace } = require('../dist/electron/shared/layout.js')
 
 test('layout memenuhi batas panel dan beralih ke profil aktif pada ukuran sempit', () => {
-  const [a, b] = getLayout(800, 500, { ...initialWorkspace, ratio: 0.8 })
+  const [a, b] = getLayout(800, 500, { ...initialWorkspace, mode: 'dual', ratio: 0.8 })
   assert.ok(a.width >= 250 && b.width >= 250)
   assert.equal(a.x + a.width + 12, b.x)
   assert.equal(b.x + b.width, 784)
   assert.deepEqual(getLayout(550, 500, { ...initialWorkspace, active: 'B' }).map(panel => panel.profile), ['B'])
+  const triple = getLayout(1060, 680, initialWorkspace)
+  assert.deepEqual(triple.map(panel => panel.profile), ['A', 'B', 'C'])
+  assert.ok(triple.every(panel => panel.width >= 220))
+  assert.equal(triple[0].x + triple[0].width + 12, triple[1].x)
+  assert.equal(triple[1].x + triple[1].width + 12, triple[2].x)
+  assert.equal(triple[2].x + triple[2].width, 1044)
   assert.equal(validWorkspace({ ...initialWorkspace, ratio: Infinity }), false)
 })
 
@@ -53,7 +59,7 @@ async function setIdentities(app) {
   })
 }
 
-test('Electron memisahkan dua sesi, mengubah layout, melepas view dan memulihkan workspace', { timeout: 60_000 }, async t => {
+test('Electron memisahkan tiga sesi, mengubah layout, melepas view dan memulihkan workspace', { timeout: 60_000 }, async t => {
   const data = await mkdtemp(join(tmpdir(), 'ezspace-poc-'))
   let app
   t.after(async () => {
@@ -70,14 +76,21 @@ test('Electron memisahkan dua sesi, mengubah layout, melepas view dan memulihkan
 
   app = await launch()
   const shell = await app.firstWindow()
-  const first = await waitForPanels(app, 2)
-  const origin = first[0].session.origin
+  const layout = shell.getByLabel('Layout', { exact: true })
+  const triple = await waitForPanels(app, 3)
+  const origin = triple[0].session.origin
   const port = new URL(origin).port
   const empty = { origin, cookie: 'Kosong', storage: 'Kosong', bridge: 'undefined', node: 'undefined' }
-  assert.deepEqual(first.map(panel => panel.session), [empty, empty])
+  assert.deepEqual(triple.map(panel => panel.session), [empty, empty, empty])
   await setIdentities(app)
-  const saved = (await panels(app)).map(panel => panel.session)
-  assert.deepEqual(saved.map(item => [item.cookie, item.storage]), [['Profil-0', 'Profil-0'], ['Profil-1', 'Profil-1']])
+  const identities = (await panels(app)).map(panel => panel.session)
+  assert.deepEqual(identities.map(item => [item.cookie, item.storage]),
+    [['Profil-0', 'Profil-0'], ['Profil-1', 'Profil-1'], ['Profil-2', 'Profil-2']])
+
+  await layout.selectOption('dual')
+  const first = await waitForPanels(app, 2)
+  const saved = identities.slice(0, 2)
+  assert.deepEqual(first.map(panel => panel.session), saved)
 
   const separator = shell.getByRole('separator')
   await separator.press('ArrowRight')
@@ -107,11 +120,11 @@ test('Electron memisahkan dua sesi, mengubah layout, melepas view dan memulihkan
     return size
   })
   await waitForPanels(app, 1)
-  await shell.getByRole('button', { name: 'Profil B' }).click()
-  await shell.getByRole('heading', { name: 'Profil B' }).waitFor()
+  await shell.getByRole('button', { name: 'Gmail 2' }).click()
+  await shell.getByRole('heading', { name: 'Gmail 2' }).waitFor()
   assert.equal((await waitForPanels(app, 1))[0].session.cookie, 'Profil-1')
-  await shell.getByRole('button', { name: 'Profil A' }).click()
-  await shell.getByRole('heading', { name: 'Profil A' }).waitFor()
+  await shell.getByRole('button', { name: 'Gmail 1' }).click()
+  await shell.getByRole('heading', { name: 'Gmail 1' }).waitFor()
   assert.equal((await waitForPanels(app, 1))[0].session.cookie, 'Profil-0')
   await app.evaluate(({ BrowserWindow }, [width, height]) => {
     BrowserWindow.getAllWindows()[0].setContentSize(width, height)
@@ -119,13 +132,11 @@ test('Electron memisahkan dua sesi, mengubah layout, melepas view dan memulihkan
   await waitForPanels(app, 2)
 
   const baseline = await app.evaluate(({ webContents }) => webContents.getAllWebContents().length)
-  const single = shell.getByRole('button', { name: 'Single panel' })
-  const dual = shell.getByRole('button', { name: 'Dual panel' })
   for (let cycle = 0; cycle < 20; cycle++) {
-    await single.click()
+    await layout.selectOption('single')
     await waitForPanels(app, 1)
     assert.equal(await app.evaluate(({ webContents }) => webContents.getAllWebContents().length), baseline - 1)
-    await dual.click()
+    await layout.selectOption('dual')
     await waitForPanels(app, 2)
   }
 
@@ -145,4 +156,6 @@ test('Electron memisahkan dua sesi, mengubah layout, melepas view dan memulihkan
   const relaunched = await app.firstWindow()
   assert.deepEqual((await waitForPanels(app, 2)).map(panel => panel.session), saved)
   assert.equal(await relaunched.getByRole('separator').getAttribute('aria-valuenow'), restoredRatio)
+  await relaunched.getByLabel('Layout', { exact: true }).selectOption('triple')
+  assert.deepEqual((await waitForPanels(app, 3)).map(panel => panel.session), identities)
 })

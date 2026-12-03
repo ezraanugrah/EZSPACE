@@ -1,10 +1,11 @@
-import { app, BrowserWindow, dialog, ipcMain, session, WebContentsView } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, session, shell, WebContentsView } from 'electron'
 import type { IpcMainInvokeEvent, Session } from 'electron'
 import { readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { startFixture } from './fixture'
 import { getLayout, initialWorkspace, profiles, validWorkspace } from '../shared/layout'
+import { services } from '../shared/services'
 import type { Profile, Workspace } from '../shared/layout'
 
 const shellPath = join(__dirname, '../../shell/index.html')
@@ -126,6 +127,13 @@ ipcMain.handle('panel:reload', (event, profile: Profile) => {
   if (!profiles.includes(profile)) throw new Error('Profil tidak valid')
   if (views.has(profile)) views.get(profile)?.webContents.reload()
   else layoutViews()
+})
+
+ipcMain.handle('service:open', (event, name: unknown) => {
+  requireShell(event)
+  const service = services.find(item => item.name === name)
+  if (!service) throw new Error('Layanan tidak valid')
+  return shell.openExternal(service.url)
 })
 
 async function openWindow() {

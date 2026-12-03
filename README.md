@@ -6,7 +6,7 @@ EZSPACE adalah aplikasi desktop lokal untuk mengatur beberapa website dan akun d
 
 ## Status
 
-PoC desktop tersedia untuk mencoba dua sesi uji lokal dan mode Single/Dual. Installer dan integrasi layanan eksternal masuk tahap berikutnya. Tujuan repositori untuk tahap berikutnya adalah [ezraanugrah/EZSPACE](https://github.com/ezraanugrah/EZSPACE). Setiap update proyek di-commit dan di-push ke repositori tujuan setelah verifikasi. Deployment dan rilis installer tetap memerlukan persetujuan.
+PoC desktop tersedia untuk mencoba tiga sesi uji lokal dan mode Layout 1, 2, dan 3. Installer dan integrasi layanan eksternal masuk tahap berikutnya. Tujuan repositori untuk tahap berikutnya adalah [ezraanugrah/EZSPACE](https://github.com/ezraanugrah/EZSPACE). Setiap update proyek di-commit dan di-push ke repositori tujuan setelah verifikasi. Deployment dan rilis installer tetap memerlukan persetujuan.
 
 ## Dokumen
 
@@ -30,7 +30,7 @@ npm run build
 npm start
 ```
 
-Isi label berbeda di Profil A dan B. Ubah split dengan menarik pemisah atau gunakan tombol panah saat pemisah memiliki fokus. Perubahan lebar dari mouse diterapkan saat drag dilepas. Tutup dan buka ulang aplikasi untuk melihat sesi dan rasio tersimpan. Gunakan label contoh saja. Fixture PoC berjalan di `127.0.0.1:48739`.
+Isi label berbeda di panel Gmail 1, Gmail 2, dan Gmail 3. Panel desktop memakai fixture sesi lokal. Di Layout 2, ubah split dengan menarik pemisah atau gunakan tombol panah saat pemisah memiliki fokus. Perubahan lebar dari mouse diterapkan saat drag dilepas. Tutup dan buka ulang aplikasi untuk melihat sesi dan rasio tersimpan. Gunakan label contoh saja. Fixture PoC berjalan di `127.0.0.1:48739`.
 
 Jalankan `npm test` untuk build dan uji Electron dengan direktori data sementara. Peluncuran pertama mengunduh binary Electron yang dikunci versinya. PoC diuji dengan Node 26.0.0 pada macOS x64. Gmail direncanakan sebagai peluncur ke browser sistem pada tahap MVP.
 
@@ -38,4 +38,4 @@ Jalankan `npm test` untuk build dan uji Electron dengan direktori data sementara
 
 Vercel menjalankan `npm run build:web` dan menerbitkan `dist/shell` sesuai `vercel.json`. Hubungkan proyek Vercel ke repo EZSPACE dengan root repo dan branch produksi `main`.
 
-Demo web menampilkan Single/Dual, pengatur split, dan label contoh per profil yang disimpan di browser. Fitur native dan pengujian isolasi sesi website dijalankan melalui Electron.
+Demo web menampilkan tiga layout, pengatur split di Layout 2, dan label contoh per profil yang dapat ditampilkan dari Settings dan disimpan di browser. Gmail 1–3 adalah label pratinjau. Fitur native dan pengujian isolasi sesi website dijalankan melalui Electron.
