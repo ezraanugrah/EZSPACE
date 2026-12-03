@@ -27,17 +27,17 @@ button:focus-visible, .splitter:focus-visible { outline: 2px solid #a78bfa; outl
 aside {
   position: absolute;
   inset: 0 auto 0 0;
-  width: 180px;
+  width: 200px;
   padding: 20px 12px;
   background: #17171f;
   border-right: 1px solid #30303d;
 }
 .brand { display: flex; align-items: center; gap: 9px; color: #c4adff; font-weight: 600; letter-spacing: .06em; }
-nav { display: grid; gap: 7px; }
+nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
 .profile { justify-content: start; }
 .workspace {
   height: 64px;
-  margin-left: 180px;
+  margin-left: 200px;
   padding: 0 16px;
   display: flex;
   align-items: center;
@@ -85,7 +85,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 600; }
   .web-demo .demo-panel { height: auto; }
 }
 
-aside { padding: 26px 9px; overflow-y: auto; border-right: 0; border-radius: 0 14px 14px 0; }
+aside { padding: 26px 9px; overflow-y: auto; scrollbar-width: thin; border-right: 0; border-radius: 0 14px 14px 0; }
 .brand { padding: 0 4px; margin: 0 0 24px; color: #a78bfa; font-size: 26px; letter-spacing: .035em; }
 nav { gap: 8px; }
 .profile {
@@ -112,8 +112,8 @@ nav { gap: 8px; }
   border-radius: 10px;
   background: #20202b;
 }
-.account-picker span { flex: 1; min-width: 0; padding-left: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 16px; }
-.account-picker button { flex: none; min-width: 26px; padding-inline: 4px; color: #c4adff; font-weight: 600; }
+.account-picker span { flex: 1; min-width: 0; padding-left: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 16px; }
+.account-picker button { flex: none; min-width: 24px; padding-inline: 3px; color: #c4adff; font-weight: 600; }
 .account-picker button[aria-pressed="true"] { background: #7049c6; border-color: transparent; color: #fff; }
 .target-hint { margin: 0 4px; color: #a1a1aa; font-size: 12px; }
 .profile:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }

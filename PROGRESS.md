@@ -68,6 +68,7 @@
 - Di aplikasi Mac 0.4.0, akun 1 memakai nama partition lama, sehingga login WhatsApp tetap berlaku. Akun 2 dan 3 memakai partition sendiri. Aplikasi 0.3.x tanpa dukungan akun menampilkan pesan pembaruan untuk akun 2 dan 3.
 - Diuji pada 3 Desember 2026. Di build web lokal (browser bawaan), Layout 2 mengisi WhatsApp 1 lalu Claude 1 ke panel 1 dan 2. Memilih panel 2 lalu membuka ChatGPT 2 mengganti panel 2, dan WhatsApp 1 berpindah ke panel yang dipilih. Panel kosong terisi lebih dulu. Tampilan 375 px tetap rapi, dan konsol bersih.
 - DMG 0.4.0 dijalankan dengan direktori data sementara dan renderer lokal yang disajikan di origin Vercel. WhatsApp 1 dan 2 tampil berdampingan dengan QR masing-masing. Partition WhatsApp 1 sama dengan nama lama, sedangkan WhatsApp 2 berbeda. `npm test` lulus 8 dari 8 tes.
+- Di aplikasi Mac 0.4.0, tombol akun 3 terpotong di tepi sidebar karena kolom grid navigasi melebar mengikuti "WhatsApp" dan tiga tombolnya. Sidebar dilebarkan dari 180 ke 200 px, kolom navigasi dibatasi `minmax(0, 1fr)`, dan tombol akun menjadi 24 px. Di build web lokal, sidebar tidak lagi meluap, "WhatsApp" tampil utuh, dan nama layanan panjang terpotong dengan elipsis.
 
 ## Verifikasi 3 Desember 2026
 
