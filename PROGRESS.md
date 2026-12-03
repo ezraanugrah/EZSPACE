@@ -28,6 +28,7 @@
 
 - Dropdown layout di header My Workspace diganti tombol 1, 2, dan 3. Settings dapat menambah atau menghapus tautan layanan HTTPS (maksimal 50) dan menyembunyikan profil Gmail tertentu.
 - Validasi workspace menolak URL non-HTTPS, URL berisi kredensial, ID ganda, dan daftar profil tersembunyi yang tidak valid. Layout menyesuaikan jumlah profil yang terlihat.
+- Urutan sidebar: Gmail, Drive, WhatsApp, Claude, ChatGPT, lalu layanan tambahan sesuai urutan ditambahkan. Daftar yang sudah tersimpan dengan urutan lama ikut diurutkan saat dibaca, tanpa mengubah data tersimpan. Di build web lokal dengan daftar tersimpan `whatsapp, drive, claude, chatgpt`, sidebar menampilkan urutan baru.
 
 ## Gmail di demo web
 

@@ -2,11 +2,23 @@ export type Service = { id: string; name: string; url: string }
 export const maxServices = 50
 
 export const services: Service[] = [
-  { id: 'whatsapp', name: 'WhatsApp', url: 'https://web.whatsapp.com/' },
   { id: 'drive', name: 'Drive', url: 'https://drive.google.com/' },
+  { id: 'whatsapp', name: 'WhatsApp', url: 'https://web.whatsapp.com/' },
   { id: 'claude', name: 'Claude', url: 'https://claude.ai/' },
   { id: 'chatgpt', name: 'ChatGPT', url: 'https://chatgpt.com/' },
 ]
+
+// Settings cannot reorder links, so a saved list keeps built-in services in the current default order,
+// followed by added links in the order they were added.
+export function orderServices(list: Service[]) {
+  const rank = (service: Service) => {
+    const index = services.findIndex(item => item.id === service.id)
+    return index === -1 ? services.length : index
+  }
+  return list.map((service, index) => ({ service, index }))
+    .sort((a, b) => rank(a.service) - rank(b.service) || a.index - b.index)
+    .map(item => item.service)
+}
 
 // These sites send X-Frame-Options DENY or SAMEORIGIN, so an iframe in the web version stays blank.
 const frameBlockedHosts = new Set(['web.whatsapp.com', 'drive.google.com', 'claude.ai', 'chatgpt.com'])

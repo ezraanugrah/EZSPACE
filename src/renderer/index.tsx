@@ -2,7 +2,7 @@ import { RotateCw, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { getLayout, gutter, header, initialWorkspace, profileLabels, profiles, resizeRatio } from '../shared/layout'
-import { multiAccount, services } from '../shared/services'
+import { multiAccount, orderServices, services } from '../shared/services'
 import type { Profile, Workspace } from '../shared/layout'
 import '@fontsource/inter/latin-400.css'
 import '@fontsource/inter/latin-600.css'
@@ -45,7 +45,7 @@ function App() {
   const [focus, setFocus] = useState<Profile>()
   const [dragRatio, setDragRatio] = useState<number>()
   const saving = useRef(false)
-  const links = workspace.links ?? services
+  const links = orderServices(workspace.links ?? services)
   const hiddenProfiles = workspace.hiddenProfiles ?? []
   const visibleProfiles = profiles.filter(profile => !hiddenProfiles.includes(profile))
   const activeProfile = visibleProfiles.includes(workspace.active) ? workspace.active : visibleProfiles[0]

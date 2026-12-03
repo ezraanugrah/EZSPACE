@@ -37,6 +37,15 @@ test('akun 1–3 tersedia untuk layanan selain Google', () => {
   assert.equal(multiAccount('bukan url'), false)
 })
 
+test('layanan bawaan mengikuti urutan Gmail, Drive, WhatsApp walau daftar sudah tersimpan', () => {
+  const { orderServices, services } = require('../dist/electron/shared/services.js')
+  assert.deepEqual(services.map(service => service.id), ['drive', 'whatsapp', 'claude', 'chatgpt'])
+  const [drive, whatsapp, , chatgpt] = services
+  const custom = { id: '6f1c2a40-0000-4000-8000-000000000000', name: 'Kantor', url: 'https://example.com/' }
+  assert.deepEqual(orderServices([whatsapp, custom, chatgpt, drive]).map(service => service.id),
+    ['drive', 'whatsapp', 'chatgpt', custom.id])
+})
+
 async function panels(app, expectedCount) {
   return app.evaluate(async ({ BrowserWindow }, count) => {
     const window = BrowserWindow.getAllWindows()[0]
