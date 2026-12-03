@@ -41,3 +41,9 @@ Vercel menjalankan `npm run build:web` dan menerbitkan `dist/shell` sesuai `verc
 Demo web menampilkan tiga layout, pengatur split di Layout 2, dan label contoh per profil yang dapat ditampilkan dari Settings dan disimpan di browser. Gmail 1–3 adalah label pratinjau. Fitur native dan pengujian isolasi sesi website dijalankan melalui Electron.
 
 Buka **Settings** untuk menambah atau menghapus tautan layanan HTTPS dan memilih profil Gmail demo yang terlihat. Tautan membuka situs di browser. Daftar layanan tersimpan di perangkat atau browser yang digunakan.
+
+### Hubungkan Gmail di demo web
+
+Aktifkan Gmail API pada proyek Google Cloud. Buat OAuth Client ID tipe Web application dan daftarkan origin produksi `https://ezspaceid.vercel.app`. Dalam mode Testing, daftarkan akun yang akan dipakai untuk uji dan konfigurasikan scope Gmail `https://www.googleapis.com/auth/gmail.metadata`. Isi variabel build Vercel `VITE_GOOGLE_CLIENT_ID` dengan Client ID publik tersebut dan deploy ulang. Client secret tidak diperlukan untuk alur ini.
+
+Masukkan alamat email di panel dan lanjutkan melalui dialog Google. Panel menampilkan pengirim dan subjek maksimal sepuluh pesan Inbox. Data inbox ditahan di memori panel selama panel terbuka dan sesi masih berlaku. EZSPACE tidak meminta password dan tidak menyimpan token. **Buka Gmail** membuka situs resmi untuk akses lengkap.

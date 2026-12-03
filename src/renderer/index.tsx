@@ -9,6 +9,7 @@ import '@fontsource/inter/latin-600.css'
 import './theme.css'
 import { browserWorkspace, DemoPanel } from './demo'
 import { ServicesSettings } from './services-settings'
+import { GmailPanel } from './gmail'
 
 declare global {
   interface Window {
@@ -117,8 +118,8 @@ function App() {
             <RotateCw size={15} />
           </button>}
         </div>
-        {webDemo && demoLabels
-          ? <DemoPanel profile={panel.profile} />
+        {webDemo
+          ? demoLabels ? <DemoPanel profile={panel.profile} /> : <GmailPanel profile={panel.profile} />
           : <p className="panel-title">{profileLabels[panel.profile]}</p>}
       </section>)}
       {ready && workspace.mode === 'dual' && panels.length === 2 && divider && <div className="splitter" role="separator" tabIndex={0}
