@@ -39,3 +39,5 @@ Jalankan `npm test` untuk build dan uji Electron dengan direktori data sementara
 Vercel menjalankan `npm run build:web` dan menerbitkan `dist/shell` sesuai `vercel.json`. Hubungkan proyek Vercel ke repo EZSPACE dengan root repo dan branch produksi `main`.
 
 Demo web menampilkan tiga layout, pengatur split di Layout 2, dan label contoh per profil yang dapat ditampilkan dari Settings dan disimpan di browser. Gmail 1–3 adalah label pratinjau. Fitur native dan pengujian isolasi sesi website dijalankan melalui Electron.
+
+Buka **Settings** untuk menambah atau menghapus tautan layanan HTTPS dan memilih profil Gmail demo yang terlihat. Tautan membuka situs di browser. Daftar layanan tersimpan di perangkat atau browser yang digunakan.

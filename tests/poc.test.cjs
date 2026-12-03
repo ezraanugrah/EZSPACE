@@ -76,7 +76,7 @@ test('Electron memisahkan tiga sesi, mengubah layout, melepas view dan memulihka
 
   app = await launch()
   const shell = await app.firstWindow()
-  const layout = shell.getByLabel('Layout', { exact: true })
+  const layout = shell.getByRole('group', { name: 'Layout', exact: true })
   const triple = await waitForPanels(app, 3)
   const origin = triple[0].session.origin
   const port = new URL(origin).port
@@ -87,7 +87,7 @@ test('Electron memisahkan tiga sesi, mengubah layout, melepas view dan memulihka
   assert.deepEqual(identities.map(item => [item.cookie, item.storage]),
     [['Profil-0', 'Profil-0'], ['Profil-1', 'Profil-1'], ['Profil-2', 'Profil-2']])
 
-  await layout.selectOption('dual')
+  await layout.getByRole('button', { name: 'Layout 2' }).click()
   const first = await waitForPanels(app, 2)
   const saved = identities.slice(0, 2)
   assert.deepEqual(first.map(panel => panel.session), saved)
@@ -133,10 +133,10 @@ test('Electron memisahkan tiga sesi, mengubah layout, melepas view dan memulihka
 
   const baseline = await app.evaluate(({ webContents }) => webContents.getAllWebContents().length)
   for (let cycle = 0; cycle < 20; cycle++) {
-    await layout.selectOption('single')
+    await layout.getByRole('button', { name: 'Layout 1' }).click()
     await waitForPanels(app, 1)
     assert.equal(await app.evaluate(({ webContents }) => webContents.getAllWebContents().length), baseline - 1)
-    await layout.selectOption('dual')
+    await layout.getByRole('button', { name: 'Layout 2' }).click()
     await waitForPanels(app, 2)
   }
 
@@ -150,12 +150,30 @@ test('Electron memisahkan tiga sesi, mengubah layout, melepas view dan memulihka
   const recovered = await waitForPanels(app, 2)
   assert.deepEqual(recovered.map(panel => panel.session.cookie).sort(), ['Profil-0', 'Profil-1'])
 
+  await shell.getByRole('button', { name: 'Settings' }).click()
+  await shell.getByLabel('Nama layanan').fill('Example')
+  await shell.getByLabel('URL HTTPS').fill('http://example.com')
+  await shell.getByRole('button', { name: 'Tambah layanan' }).click()
+  await shell.getByRole('status').getByText('Masukkan nama dan URL HTTPS yang valid.').waitFor()
+  await shell.getByLabel('URL HTTPS').fill('https://example.com')
+  await shell.getByRole('button', { name: 'Tambah layanan' }).click()
+  await shell.getByRole('button', { name: 'Example', exact: true }).waitFor()
+  await shell.getByRole('button', { name: 'Hapus Drive', exact: true }).click()
+  await shell.getByRole('button', { name: 'Drive', exact: true }).waitFor({ state: 'detached' })
+
   await app.close()
   app = undefined
   app = await launch(port)
   const relaunched = await app.firstWindow()
   assert.deepEqual((await waitForPanels(app, 2)).map(panel => panel.session), saved)
   assert.equal(await relaunched.getByRole('separator').getAttribute('aria-valuenow'), restoredRatio)
-  await relaunched.getByLabel('Layout', { exact: true }).selectOption('triple')
+  await relaunched.getByRole('button', { name: 'Layout 3' }).click()
+  assert.deepEqual((await waitForPanels(app, 3)).map(panel => panel.session), identities)
+  await relaunched.getByRole('button', { name: 'Example', exact: true }).waitFor()
+  assert.equal(await relaunched.getByRole('button', { name: 'Drive', exact: true }).count(), 0)
+  await relaunched.getByRole('button', { name: 'Settings' }).click()
+  await relaunched.getByRole('checkbox', { name: 'Gmail 3' }).click()
+  assert.deepEqual((await waitForPanels(app, 2)).map(panel => panel.session), identities.slice(0, 2))
+  await relaunched.getByRole('checkbox', { name: 'Gmail 3' }).click()
   assert.deepEqual((await waitForPanels(app, 3)).map(panel => panel.session), identities)
 })

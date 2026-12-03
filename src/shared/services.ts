@@ -1,6 +1,33 @@
-export const services = [
-  { name: 'WhatsApp', url: 'https://web.whatsapp.com/' },
-  { name: 'Drive', url: 'https://drive.google.com/' },
-  { name: 'Claude', url: 'https://claude.ai/' },
-  { name: 'ChatGPT', url: 'https://chatgpt.com/' },
-] as const
+export type Service = { id: string; name: string; url: string }
+export const maxServices = 50
+
+export const services: Service[] = [
+  { id: 'whatsapp', name: 'WhatsApp', url: 'https://web.whatsapp.com/' },
+  { id: 'drive', name: 'Drive', url: 'https://drive.google.com/' },
+  { id: 'claude', name: 'Claude', url: 'https://claude.ai/' },
+  { id: 'chatgpt', name: 'ChatGPT', url: 'https://chatgpt.com/' },
+]
+
+export function normalizeServiceUrl(input: string): string | undefined {
+  if (input.length > 2048) return
+  try {
+    const url = new URL(input)
+    if (url.protocol === 'https:' && !url.username && !url.password && url.href.length <= 2048) return url.href
+  } catch {
+    return
+  }
+}
+
+export function validServices(value: unknown): value is Service[] {
+  if (!Array.isArray(value) || value.length > maxServices) return false
+  const ids = new Set()
+  for (const item of value) {
+    if (!item || typeof item !== 'object') return false
+    const { id, name, url } = item
+    if (typeof id !== 'string' || !/^[a-z0-9-]{1,48}$/.test(id) || ids.has(id)) return false
+    if (typeof name !== 'string' || !name.trim() || name.length > 48) return false
+    if (typeof url !== 'string' || normalizeServiceUrl(url) !== url) return false
+    ids.add(id)
+  }
+  return true
+}

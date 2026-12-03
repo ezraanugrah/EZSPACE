@@ -114,8 +114,8 @@ ipcMain.handle('workspace:read', event => {
 ipcMain.handle('workspace:set', (event, value: unknown) => {
   requireShell(event)
   if (!validWorkspace(value)) throw new Error('Workspace tidak valid')
-  const { mode, active, ratio } = value
-  const next = { mode, active, ratio }
+  const { mode, active, ratio, links, hiddenProfiles } = value
+  const next = { mode, active, ratio, links, hiddenProfiles }
   writeFileSync(`${configPath}.tmp`, JSON.stringify(next), { mode: 0o600 })
   renameSync(`${configPath}.tmp`, configPath)
   workspace = next
@@ -129,9 +129,9 @@ ipcMain.handle('panel:reload', (event, profile: Profile) => {
   else layoutViews()
 })
 
-ipcMain.handle('service:open', (event, name: unknown) => {
+ipcMain.handle('service:open', (event, id: unknown) => {
   requireShell(event)
-  const service = services.find(item => item.name === name)
+  const service = (workspace.links ?? services).find(item => item.id === id)
   if (!service) throw new Error('Layanan tidak valid')
   return shell.openExternal(service.url)
 })

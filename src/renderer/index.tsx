@@ -3,18 +3,19 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { getLayout, gutter, header, initialWorkspace, profileLabels, profiles, resizeRatio } from '../shared/layout'
 import { services } from '../shared/services'
-import type { Mode, Profile, Workspace } from '../shared/layout'
+import type { Profile, Workspace } from '../shared/layout'
 import '@fontsource/inter/latin-400.css'
 import '@fontsource/inter/latin-600.css'
 import './theme.css'
 import { browserWorkspace, DemoPanel } from './demo'
+import { ServicesSettings } from './services-settings'
 
 declare global {
   interface Window {
     ezspace: {
       readWorkspace: () => Promise<Workspace>
       setWorkspace: (workspace: Workspace) => Promise<Workspace>
-      openService: (name: string) => Promise<void>
+      openService: (id: string) => Promise<void>
       reload: (profile: Profile) => Promise<void>
     }
   }
@@ -33,6 +34,10 @@ function App() {
   const [demoLabels, setDemoLabels] = useState(false)
   const [dragRatio, setDragRatio] = useState<number>()
   const saving = useRef(false)
+  const links = workspace.links ?? services
+  const hiddenProfiles = workspace.hiddenProfiles ?? []
+  const visibleProfiles = profiles.filter(profile => !hiddenProfiles.includes(profile))
+  const activeProfile = visibleProfiles.includes(workspace.active) ? workspace.active : visibleProfiles[0]
   const panels = getLayout(size.width, size.height, workspace)
   const divider = getLayout(size.width, size.height, { ...workspace, ratio: dragRatio ?? workspace.ratio })[0]
 
@@ -51,13 +56,15 @@ function App() {
   }, [])
 
   async function save(update: Partial<Workspace>) {
-    if (!workspaceApi || !ready || saving.current) return
+    if (!workspaceApi || !ready || saving.current) return false
     saving.current = true
     try {
       setWorkspace(await workspaceApi.setWorkspace({ ...workspace, ...update }))
       setError('')
+      return true
     } catch {
       setError('Workspace gagal disimpan.')
+      return false
     } finally {
       saving.current = false
     }
@@ -67,20 +74,21 @@ function App() {
     <aside>
       <div className="brand">EZSPACE</div>
       <nav aria-label="Layanan workspace">
-        {profiles.map(profile => <button key={profile} className="profile"
-          aria-pressed={workspace.active === profile} disabled={!ready}
+        {visibleProfiles.map(profile => <button key={profile} className="profile"
+          aria-pressed={activeProfile === profile} disabled={!ready}
           onClick={() => void save({ active: profile })}>
           {profileLabels[profile]}
         </button>)}
-        {services.map(({ name, url }) => desktop
-          ? <button key={name} className="profile" onClick={() => {
-            void desktop.openService(name).catch(() => setError('Layanan gagal dibuka.'))
+        {links.map(({ id, name, url }) => desktop
+          ? <button key={id} className="profile" onClick={() => {
+            void desktop.openService(id).catch(() => setError('Layanan gagal dibuka.'))
           }}>{name}</button>
-          : <a key={name} className="profile" href={url} target="_blank" rel="noopener noreferrer">{name}</a>)}
+          : <a key={id} className="profile" href={url} target="_blank" rel="noopener noreferrer">{name}</a>)}
         <button className="profile" aria-expanded={settings} aria-controls="settings"
           onClick={() => setSettings(!settings)}>Settings</button>
       </nav>
       {settings && <div className="settings" id="settings">
+        <ServicesSettings links={links} hiddenProfiles={hiddenProfiles} save={save} />
         {webDemo && <label><input type="checkbox" checked={demoLabels}
           onChange={event => setDemoLabels(event.target.checked)} /> Label demo</label>}
         <button onClick={() => void save(initialWorkspace)} disabled={!ready}>Reset layout</button>
@@ -88,14 +96,18 @@ function App() {
     </aside>
     <header className="workspace">
       <div><h1>My Workspace</h1>{error && <span className="error" role="alert">{error}</span>}</div>
-      <select aria-label="Layout" value={workspace.mode} disabled={!ready}
-        onChange={event => void save({ mode: event.target.value as Mode })}>
-        <option value="single">Layout 1</option>
-        <option value="dual">Layout 2</option>
-        <option value="triple">Layout 3</option>
-      </select>
+      <div className="layout-picker" role="group" aria-label="Layout">
+        {(['single', 'dual', 'triple'] as const).map((mode, index) => (
+          <button key={mode} type="button" aria-label={`Layout ${index + 1}`}
+            aria-pressed={workspace.mode === mode} disabled={!ready}
+            onClick={() => void save({ mode })}>
+            {index + 1}
+          </button>
+        ))}
+      </div>
     </header>
     <main aria-label="Panel workspace">
+      {ready && panels.length === 0 && <p className="empty-workspace">Tampilkan profil demo melalui Settings.</p>}
       {ready && panels.map(panel => <section key={panel.profile} className="panel"
         style={{ left: panel.x, top: panel.y - header, width: panel.width, height: panel.height + header }}>
         <div className="panel-header">
@@ -109,7 +121,7 @@ function App() {
           ? <DemoPanel profile={panel.profile} />
           : <p className="panel-title">{profileLabels[panel.profile]}</p>}
       </section>)}
-      {ready && panels.length === 2 && <div className="splitter" role="separator" tabIndex={0}
+      {ready && workspace.mode === 'dual' && panels.length === 2 && divider && <div className="splitter" role="separator" tabIndex={0}
         aria-label="Ubah lebar panel" aria-orientation="vertical"
         aria-valuemin={20} aria-valuemax={80} aria-valuenow={Math.round(workspace.ratio * 100)}
         style={{ left: divider.x + divider.width, top: divider.y - header, width: gutter, height: divider.height + header }}
