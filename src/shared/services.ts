@@ -8,6 +8,17 @@ export const services: Service[] = [
   { id: 'chatgpt', name: 'ChatGPT', url: 'https://chatgpt.com/' },
 ]
 
+// These sites send X-Frame-Options DENY or SAMEORIGIN, so an iframe in the web version stays blank.
+const frameBlockedHosts = new Set(['web.whatsapp.com', 'drive.google.com', 'claude.ai', 'chatgpt.com'])
+
+export function blocksFraming(input: string) {
+  try {
+    return frameBlockedHosts.has(new URL(input).hostname)
+  } catch {
+    return false
+  }
+}
+
 export function normalizeServiceUrl(input: string): string | undefined {
   if (input.length > 2048) return
   try {

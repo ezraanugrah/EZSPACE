@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Profile } from '../shared/layout'
+import { blocksFraming } from '../shared/services'
 import type { Service } from '../shared/services'
 
 type Status = 'loading' | 'ready' | 'external' | 'failed'
@@ -62,15 +63,20 @@ export function WorkspaceService({ slot, service }: { slot: Profile; service: Se
 
   const url = new URL(service.url)
   const onlyExternal = url.hostname === 'accounts.google.com' || url.hostname === 'mail.google.com'
-    || (!native && url.hostname === 'drive.google.com')
   const currentStatus = onlyExternal ? 'external' : status
+  const noFrame = !native && !onlyExternal && blocksFraming(service.url)
+  // Mac apps before 0.3.0 expose the Gmail bridge but not the service bridge.
+  const noFrameText = window.ezspaceMacGmail
+    ? `Perbarui EZSPACE untuk Mac ke versi 0.3.1 atau lebih baru agar ${service.name} tampil di panel ini.`
+    : `${service.name} tidak mengizinkan tampil di versi web. Buka lewat aplikasi EZSPACE untuk Mac atau di browser.`
   return <>
     <div className="service-toolbar">
       <a href={service.url} target="_blank" rel="noopener noreferrer">Buka di browser</a>
-      {!native && <span>Jika situs menolak tampil di panel, buka di browser.</span>}
+      {!native && !noFrame && <span>Jika situs menolak tampil di panel, buka di browser.</span>}
     </div>
     <div className="service-area" ref={area}>
-      {native || onlyExternal
+      {noFrame ? <p role="status">{noFrameText}</p>
+        : native || onlyExternal
         ? currentStatus !== 'ready' && <p role="status">{statusText[currentStatus]}</p>
         : <iframe title={service.name} src={service.url} sandbox="allow-scripts allow-forms"
             referrerPolicy="no-referrer" />}

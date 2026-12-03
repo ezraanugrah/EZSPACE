@@ -21,6 +21,13 @@ test('layout memenuhi batas panel dan beralih ke profil aktif pada ukuran sempit
   assert.equal(validWorkspace({ ...initialWorkspace, ratio: Infinity }), false)
 })
 
+test('versi web tidak memakai iframe untuk layanan yang menolak frame', () => {
+  const { blocksFraming, services } = require('../dist/electron/shared/services.js')
+  assert.ok(services.every(service => blocksFraming(service.url)))
+  assert.equal(blocksFraming('https://example.com/'), false)
+  assert.equal(blocksFraming('bukan url'), false)
+})
+
 async function panels(app, expectedCount) {
   return app.evaluate(async ({ BrowserWindow }, count) => {
     const window = BrowserWindow.getAllWindows()[0]
