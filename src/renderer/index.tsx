@@ -76,11 +76,14 @@ function App() {
     <aside>
       <div className="brand">EZSPACE</div>
       <nav aria-label="Layanan workspace">
-        {visibleProfiles.map(profile => <button key={profile} className="profile"
-          aria-pressed={activeProfile === profile} disabled={!ready}
-          onClick={() => void save({ active: profile })}>
-          {profileLabels[profile]}
-        </button>)}
+        {visibleProfiles.length > 0 && <div className="gmail-picker" role="group" aria-label="Profil Gmail">
+          <span>Gmail</span>
+          {visibleProfiles.map(profile => <button key={profile} type="button"
+            aria-label={profileLabels[profile]} aria-pressed={activeProfile === profile} disabled={!ready}
+            onClick={() => void save({ active: profile })}>
+            {profiles.indexOf(profile) + 1}
+          </button>)}
+        </div>}
         {links.map(({ id, name, url }) => desktop
           ? <button key={id} className="profile" onClick={() => {
             void desktop.openService(id).catch(() => setError('Layanan gagal dibuka.'))

@@ -103,6 +103,18 @@ nav { gap: 8px; }
 }
 .profile:hover { background: #30303d; }
 .profile[aria-pressed="true"] { background: #7049c6; color: #fff; }
+.gmail-picker {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 46px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: #20202b;
+}
+.gmail-picker span { margin-right: auto; padding-left: 4px; font-size: 16px; }
+.gmail-picker button { min-width: 30px; padding-inline: 5px; color: #c4adff; font-weight: 600; }
+.gmail-picker button[aria-pressed="true"] { background: #7049c6; border-color: transparent; color: #fff; }
 .profile:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
 .workspace { border-bottom: 0; padding-inline: 28px 16px; }
 .workspace h1 { font-size: clamp(19px, 2.4vw, 32px); letter-spacing: -.025em; }
@@ -135,6 +147,7 @@ nav { gap: 8px; }
 
 @media (max-width: 600px) {
   .web-demo nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .web-demo .gmail-picker { grid-column: 1 / -1; }
   .web-demo .brand { margin-bottom: 12px; }
   .web-demo .panel-title { min-height: 36vh; }
 }
