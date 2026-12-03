@@ -108,7 +108,11 @@ function installServiceViews(window, register) {
     contents.on('will-redirect', event => {
       if (event.isMainFrame) allowNavigation(event)
     })
-    contents.on('did-start-loading', () => showStatus('loading'))
+    // did-start-loading also fires for subframes, while did-finish-load only fires for the main frame.
+    // Tracking subframes hid a loaded panel for good, e.g. WhatsApp after the QR is scanned.
+    contents.on('did-start-navigation', event => {
+      if (event.isMainFrame && !event.isSameDocument) showStatus('loading')
+    })
     contents.on('did-finish-load', () => showStatus(externalRequired ? 'external' : 'ready'))
     contents.on('render-process-gone', () => showStatus('failed'))
     void contents.loadURL(url.href).catch(() => {

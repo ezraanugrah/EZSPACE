@@ -66,4 +66,4 @@ Pilih slot Gmail 1–3, lalu klik layanan di sidebar untuk menampilkannya di slo
 
 Pada aplikasi Mac 0.3.0, setiap layanan memakai sesi browser sendiri. Situs yang memerlukan navigasi lintas domain atau login Google bisa dibuka lewat **Buka di browser**. Versi web menampilkan situs di iframe jika situs mengizinkan.
 
-Untuk WhatsApp, gunakan aplikasi Mac 0.3.1 atau lebih baru. Pilih satu panel, klik **WhatsApp**, lalu pindai QR yang tampil melalui **WhatsApp di HP → Perangkat tertaut → Tautkan perangkat**. Tampilan **Layout 1** memberi QR ruang paling lebar.
+Untuk WhatsApp, gunakan aplikasi Mac 0.3.2 atau lebih baru. Versi 0.3.1 menampilkan QR, tetapi panel bisa tertahan di "Memuat layanan…" setelah QR dipindai. Pilih satu panel, klik **WhatsApp**, lalu pindai QR yang tampil melalui **WhatsApp di HP → Perangkat tertaut → Tautkan perangkat**. Tampilan **Layout 1** memberi QR ruang paling lebar.

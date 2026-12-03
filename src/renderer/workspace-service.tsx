@@ -67,7 +67,7 @@ export function WorkspaceService({ slot, service }: { slot: Profile; service: Se
   const noFrame = !native && !onlyExternal && blocksFraming(service.url)
   // Mac apps before 0.3.0 expose the Gmail bridge but not the service bridge.
   const noFrameText = window.ezspaceMacGmail
-    ? `Perbarui EZSPACE untuk Mac ke versi 0.3.1 atau lebih baru agar ${service.name} tampil di panel ini.`
+    ? `Perbarui EZSPACE untuk Mac ke versi 0.3.2 atau lebih baru agar ${service.name} tampil di panel ini.`
     : `${service.name} tidak mengizinkan tampil di versi web. Buka lewat aplikasi EZSPACE untuk Mac atau di browser.`
   return <>
     <div className="service-toolbar">

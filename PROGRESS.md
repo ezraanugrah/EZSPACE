@@ -37,8 +37,8 @@
 ## Aplikasi Mac (DMG)
 
 - `npm run build:dmg` membuat DMG untuk arsitektur Mac yang sedang dipakai. Aplikasi membuka situs Vercel di jendela EZSPACE dengan sesi `persist:ezspace-web`.
-- Versi naik dari 0.1.0 (situs web dalam jendela) ke 0.2.0 (Gmail), 0.3.0 (layanan di panel), dan 0.3.1 (WhatsApp Web).
-- `EZSPACE-macOS-x64.dmg` diperiksa pada 3 Desember 2026. Isinya EZSPACE.app 0.3.1, bundle ID `com.ezspace.web`, binary Mach-O x86_64, dan tanda tangan ad hoc tanpa Team ID. Paket belum dinotariskan dan diabaikan oleh Git.
+- Versi naik dari 0.1.0 (situs web dalam jendela) ke 0.2.0 (Gmail), 0.3.0 (layanan di panel), 0.3.1 (WhatsApp Web), dan 0.3.2 (panel tidak lagi tersembunyi setelah memuat frame kecil).
+- `EZSPACE-macOS-x64.dmg` diperiksa pada 3 Desember 2026. Isinya EZSPACE.app 0.3.2, bundle ID `com.ezspace.web`, binary Mach-O x86_64, dan tanda tangan ad hoc tanpa Team ID. Paket belum dinotariskan dan diabaikan oleh Git.
 
 ## Gmail di aplikasi Mac
 
@@ -55,8 +55,11 @@
 
 - Panel WhatsApp tampil putih kosong di EZSPACE yang sedang dibuka. Penyebabnya, aplikasi yang berjalan adalah build 0.2.0 di `dist/macos` yang diluncurkan pukul 11:09. Versi ini belum punya bridge layanan, sehingga situs Vercel memakai iframe, dan WhatsApp menolak iframe (`X-Frame-Options: DENY`).
 - Diuji pada 3 Desember 2026 dengan EZSPACE.app 0.3.1 dari DMG x64 dan direktori data sementara. Panel memuat `https://web.whatsapp.com/` lewat `WebContentsView` dengan user agent Chrome/156 dan menampilkan QR "Scan to log in". QR belum dipindai.
-- WhatsApp, Drive, Claude, dan ChatGPT mengirim `X-Frame-Options` DENY atau SAMEORIGIN. Tanpa bridge layanan, panel kini menampilkan pesan, bukan iframe kosong. Aplikasi Mac lama diminta memperbarui ke 0.3.1, sedangkan versi web diarahkan ke aplikasi Mac atau browser.
-- Build web lokal diperiksa di browser bawaan. Versi web menampilkan pesan tanpa iframe dan tanpa error konsol, dan simulasi bridge Gmail tanpa bridge layanan menampilkan pesan pembaruan. `npm test` lulus 6 dari 6 tes. Pesan baru tampil di `ezspaceid.vercel.app` setelah Vercel men-deploy commit ini.
+- WhatsApp, Drive, Claude, dan ChatGPT mengirim `X-Frame-Options` DENY atau SAMEORIGIN. Tanpa bridge layanan, panel kini menampilkan pesan, bukan iframe kosong. Aplikasi Mac lama diminta memperbarui ke 0.3.2, sedangkan versi web diarahkan ke aplikasi Mac atau browser.
+- Build web lokal diperiksa di browser bawaan. Versi web menampilkan pesan tanpa iframe dan tanpa error konsol, dan simulasi bridge Gmail tanpa bridge layanan menampilkan pesan pembaruan. `npm test` lulus 6 dari 6 tes. Pesan ini sudah tampil di aplikasi 0.2.0 pengguna setelah Vercel men-deploy commit `189b77a`.
+- Setelah aplikasi diganti ke 0.3.1, WhatsApp termuat dan sudah tertaut, tetapi panel tertahan di "Memuat layanan…". Penyebabnya, `did-start-loading` juga terpicu oleh subframe, sedangkan `did-finish-load` hanya terpicu oleh frame utama, sehingga view yang sudah siap disembunyikan lagi. Versi 0.3.2 hanya menandai status memuat saat navigasi frame utama.
+- Bug direproduksi dengan aplikasi 0.3.1 dan direktori data sementara: menambahkan iframe ke halaman WhatsApp menyembunyikan panel. Dengan DMG 0.3.2, panel tetap tampil setelah iframe ditambahkan, dan memuat ulang halaman utama menyembunyikan panel sesaat lalu menampilkannya lagi. `npm test` lulus 6 dari 6 tes.
+- EZSPACE 0.3.2 dipasang ke `dist/macos` dan dibuka. WhatsApp tampil di panel Layout 1 dengan daftar obrolan, tanpa perlu memindai QR lagi.
 
 ## Verifikasi 3 Desember 2026
 
@@ -73,7 +76,7 @@ Dijalankan untuk commit `912c6a1`, di macOS 26.6.2 x86_64 dengan Node 26.0.0, np
 ## Belum diverifikasi
 
 - Login Gmail dengan akun Google nyata, baik di demo web maupun di aplikasi Mac. Tes otomatis hanya memakai kode OAuth palsu.
-- Pemindaian QR WhatsApp Web dengan HP di aplikasi Mac 0.3.1 (QR sudah tampil), serta Drive, Claude, dan ChatGPT di dalam panel.
+- Drive, Claude, dan ChatGPT di dalam panel aplikasi Mac. WhatsApp sudah tampil dan tertaut di 0.3.2.
 - Instalasi DMG ke Applications dan peluncuran pertama di Gatekeeper. Paket belum dinotariskan.
 - Konfigurasi `VITE_GOOGLE_CLIENT_ID` dan versi yang sedang ter-deploy di Vercel.
 - Pengukuran startup dan memori Intel, DMG arm64, EXE NSIS x64, serta minimum OS.
